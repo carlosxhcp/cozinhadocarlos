@@ -1,46 +1,45 @@
 {% for receita in receitas %}
-    <article class="recipe-card">
+    <a href="{% url 'detalhe_receita' receita.slug %}" class="recipe-card-link">
 
-        <div class="recipe-image">
-            {% if receita.imagem %}
-                <img src="{{ receita.imagem.url }}" alt="{{ receita.nome }}">
-            {% else %}
-                <div class="recipe-placeholder">
-                    <i class="bi bi-image"></i>
-                </div>
-            {% endif %}
-        </div>
+        <article class="recipe-card">
 
-        <div class="recipe-info">
-
-            
-
-            <h3>
-                <a href="{% url 'detalhe_receita' receita.slug %}">
-                    {{ receita.nome }}
-                </a>
-            </h3>
-
-            <p>{{ receita.descricao|truncatechars:100 }}</p>
-
-            <div class="recipe-meta">
-                <span>
-                    <i class="bi bi-clock"></i>
-                    {{ receita.tempo_preparo }} min
-                </span>
-
-                <span>
-                    <i class="bi bi-people"></i>
-                    {{ receita.rendimento }} porções
-                </span>
-                <span class="recipe-category">
-                {{ receita.categoria.nome }}
-            </span>
+            <div class="recipe-image">
+                {% if receita.imagem %}
+                    <img src="{{ receita.imagem.url }}" alt="{{ receita.nome }}">
+                {% else %}
+                    <div class="recipe-placeholder">
+                        <i class="bi bi-image"></i>
+                    </div>
+                {% endif %}
             </div>
 
-        </div>
+            <div class="recipe-info">
 
-    </article>
+                <h3>{{ receita.nome }}</h3>
+
+                <p>{{ receita.descricao|truncatechars:100 }}</p>
+
+                <div class="recipe-meta">
+                    <span>
+                        <i class="bi bi-clock"></i>
+                        {{ receita.tempo_preparo }} min
+                    </span>
+
+                    <span>
+                        <i class="bi bi-people"></i>
+                        {{ receita.rendimento }} porções
+                    </span>
+
+                    <span class="recipe-category">
+                        {{ receita.categoria.nome }}
+                    </span>
+                </div>
+
+            </div>
+
+        </article>
+
+    </a>
 
 {% empty %}
     <div class="empty-message">

@@ -1,3 +1,4 @@
+
 from django.db import models
 
 
@@ -7,6 +8,18 @@ class Ingrediente(models.Model):
         max_length=100,
         unique=True,
         verbose_name='Nome'
+    )
+
+    categoria = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name='Categoria'
+    )
+
+    unidade_sugerida = models.CharField(
+        max_length=50,
+        blank=True,
+        verbose_name='Unidade sugerida'
     )
 
     class Meta:

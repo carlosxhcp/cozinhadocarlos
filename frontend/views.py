@@ -19,19 +19,33 @@ def home(request):
     })
 
 
+
 def buscar_ingredientes(request):
     termo = request.GET.get('q', '').strip()
+
+    categorias_alimenticias = [
+        'Hortifruti',
+        'Carnes e aves',
+        'Peixes e frutos do mar',
+        'Laticínios e ovos',
+        'Mercearia',
+        'Padaria',
+        'Congelados',
+        'Bebidas',
+    ]
 
     ingredientes = []
 
     if len(termo) >= 2:
         ingredientes = list(
             Ingrediente.objects.filter(
-                nome__icontains=termo
+                nome__icontains=termo,
+                categoria__in=categorias_alimenticias
             ).order_by('nome').values('id', 'nome')[:10]
         )
 
     return JsonResponse({'ingredientes': ingredientes})
+
 
 
 def buscar_receitas(request):

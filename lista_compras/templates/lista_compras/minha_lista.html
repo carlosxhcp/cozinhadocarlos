@@ -1,0 +1,1600 @@
+
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Lista de Compras{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/lista_compras.css' %}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================
+   ANIMAÇÃO DOS CAMPOS DE PREÇO
+========================================== */
+
+.shopping-price-reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+
+    transition:
+        grid-template-rows .4s cubic-bezier(.22, 1, .36, 1),
+        opacity .3s ease,
+        transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.shopping-price-reveal.is-visible {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.shopping-price-reveal-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shopping-price-reveal {
+        transition: none;
+        transform: none;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="shopping-page">
+
+    <!-- CABEÇALHO -->
+
+    <section class="shopping-header">
+
+        <div>
+            <h1>Lista de compras</h1>
+            <p>Organize seus produtos e acompanhe suas compras.</p>
+        </div>
+
+        <div class="shopping-counter">
+            <strong id="shopping-total-count">{{ total_itens }}</strong>
+            <span>itens na lista</span>
+        </div>
+
+    </section>
+
+
+    <section class="shopping-content">
+
+        <!-- ADICIONAR PRODUTO -->
+
+        <div class="shopping-form-card">
+
+            <h2>Adicionar produto</h2>
+
+            <form
+                method="POST"
+                action="{% url 'lista_compras:adicionar_item' %}"
+                class="shopping-form"
+                id="shopping-add-form"
+            >
+                {% csrf_token %}
+
+                <div class="shopping-input-group">
+
+                    <label for="produto">Produto</label>
+
+                    <input
+                        type="text"
+                        id="produto"
+                        name="nome"
+                        placeholder="Ex.: Leite, arroz, ovos..."
+                        maxlength="200"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <div
+                        class="shopping-suggestions"
+                        id="shopping-suggestions"
+                        hidden
+                    ></div>
+
+                </div>
+
+
+                <div class="shopping-input-group">
+
+                    <label for="quantidade-valor">Quantidade</label>
+
+                    <input
+                        type="number"
+                        id="quantidade-valor"
+                        placeholder="Ex.: 2"
+                        min="0.01"
+                        step="any"
+                    >
+
+                    <input
+                        type="hidden"
+                        id="quantidade"
+                        name="quantidade"
+                    >
+
+                </div>
+
+
+                <div class="shopping-input-group">
+
+                    <label for="unidade">Unidade</label>
+
+                    <select id="unidade">
+                        <option value="kg">kg</option>
+                        <option value="unidade" selected>Unidade</option>
+                        <option value="pacote">Pacote</option>
+                    </select>
+
+                </div>
+
+
+                <div
+                    class="shopping-input-group shopping-price-reveal shopping-add-price"
+                    id="shopping-add-price"
+                    data-price-field
+                >
+
+                    <div class="shopping-price-reveal-inner">
+
+                        <label for="preco-inicial">
+                            Preço unitário (R$)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="preco-inicial"
+                            name="preco"
+                            min="0"
+                            step="0.01"
+                            placeholder="Ex.: 8,50"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="shopping-add-button">
+                    <i class="bi bi-plus-lg"></i>
+                    Adicionar
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- LISTA DE PRODUTOS -->
+
+        <div
+            class="shopping-list-card"
+            id="shopping-list-card"
+            data-toggle-url="{% url 'lista_compras:alternar_item' 999999 %}"
+            data-delete-url="{% url 'lista_compras:excluir_item' 999999 %}"
+            data-price-toggle-url="{% url 'lista_compras:alternar_precos' %}"
+            data-price-url="{% url 'lista_compras:atualizar_preco' 999999 %}"
+        >
+
+            <div class="shopping-list-header">
+
+                <div>
+
+                    <h2>Minha lista</h2>
+
+                    <p>
+                        <strong id="shopping-bought-count">
+                            {{ itens_comprados }}
+                        </strong>
+
+                        de
+
+                        <span id="shopping-total-count-secondary">
+                            {{ total_itens }}
+                        </span>
+
+                        produtos comprados
+                    </p>
+
+                </div>
+
+
+                <div class="shopping-price-toggle">
+
+                    <label for="price-mode-toggle">
+                        Mostrar preços
+                    </label>
+
+                    <label class="shopping-switch">
+
+                        <input
+                            type="checkbox"
+                            id="price-mode-toggle"
+                            {% if lista.mostrar_precos %}checked{% endif %}
+                        >
+
+                        <span class="shopping-switch-slider"></span>
+
+                    </label>
+
+                </div>
+
+
+                <form
+                    method="POST"
+                    action="{% url 'lista_compras:limpar_comprados' %}"
+                    id="shopping-clear-form"
+                    {% if not itens_comprados %}hidden{% endif %}
+                >
+                    {% csrf_token %}
+
+                    <button type="submit" class="shopping-clear-button">
+                        Limpar comprados
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- PESQUISA -->
+
+            <div class="shopping-search" id="shopping-search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    id="shopping-search-input"
+                    placeholder="Pesquisar na lista..."
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <!-- ITENS -->
+
+            <div class="shopping-items" id="shopping-items">
+
+                {% for grupo in grupos %}
+
+                    <section
+                        class="shopping-category"
+                        data-category
+                        data-category-name="{{ grupo.nome }}"
+                    >
+
+                        <h3 class="shopping-category-title">
+
+                            {{ grupo.nome }}
+
+                            <span data-category-count>
+                                {{ grupo.itens|length }}
+                            </span>
+
+                        </h3>
+
+
+                        <div class="shopping-category-items">
+
+                            {% for item in grupo.itens %}
+
+                                <div
+                                    class="shopping-item {% if item.comprado %}is-completed{% endif %}"
+                                    data-shopping-item
+                                    data-id="{{ item.id }}"
+                                    data-search="{{ item.nome }} {{ item.quantidade }} {{ grupo.nome }}"
+                                >
+
+                                    <!-- MARCAR COMO COMPRADO -->
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'lista_compras:alternar_item' item.id %}"
+                                        class="shopping-check-form"
+                                        data-ajax-action="toggle"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="shopping-check-button"
+                                            aria-label="{% if item.comprado %}Desmarcar{% else %}Marcar como comprado{% endif %}"
+                                        >
+                                            {% if item.comprado %}
+                                                <i class="bi bi-check-lg"></i>
+                                            {% endif %}
+                                        </button>
+
+                                    </form>
+
+
+                                    <!-- INFORMAÇÕES -->
+
+                                    <div class="shopping-item-info">
+
+                                        <strong>{{ item.nome }}</strong>
+
+                                        {% if item.quantidade %}
+                                            <span>{{ item.quantidade }}</span>
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <!-- PREÇO EDITÁVEL -->
+
+                                    <div
+                                        class="shopping-price-reveal"
+                                        data-price-field
+                                    >
+
+                                        <div class="shopping-price-reveal-inner">
+
+                                            <div class="shopping-item-price">
+
+                                                <span>R$</span>
+
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    placeholder="0,00"
+                                                    value="{{ item.preco|default_if_none:'' }}"
+                                                    data-price-input
+                                                    aria-label="Preço de {{ item.nome }}"
+                                                >
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- EXCLUIR -->
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'lista_compras:excluir_item' item.id %}"
+                                        data-ajax-action="delete"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="shopping-delete-button"
+                                            aria-label="Excluir {{ item.nome }}"
+                                        >
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- TOTAL ESTIMADO -->
+
+            <div
+                class="shopping-price-reveal"
+                id="shopping-price-total"
+            >
+
+                <div class="shopping-price-reveal-inner">
+
+                    <div class="shopping-price-total">
+
+                        <div>
+                            <span>Total estimado</span>
+
+                            <strong id="shopping-price-total-value">
+                                R$ {{ total_estimado|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- LISTA VAZIA -->
+
+            <div
+                class="shopping-empty"
+                id="shopping-empty"
+                {% if itens %}hidden{% endif %}
+            >
+
+                <i class="bi bi-basket3"></i>
+
+                <h3>Sua lista está vazia</h3>
+
+                <p>Adicione seu primeiro produto para começar.</p>
+
+            </div>
+
+
+            <!-- PESQUISA SEM RESULTADOS -->
+
+            <div
+                class="shopping-search-empty"
+                id="shopping-search-empty"
+                hidden
+            >
+                <p>Nenhum produto encontrado.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==========================================
+    // ELEMENTOS
+    // ==========================================
+
+    const addForm = document.getElementById('shopping-add-form');
+
+    const productInput = document.getElementById('produto');
+    const suggestions = document.getElementById('shopping-suggestions');
+
+    const quantityInput = document.getElementById('quantidade-valor');
+    const quantityHidden = document.getElementById('quantidade');
+    const unitSelect = document.getElementById('unidade');
+
+    const addPriceField = document.getElementById('shopping-add-price');
+    const initialPriceInput = document.getElementById('preco-inicial');
+
+    const listCard = document.getElementById('shopping-list-card');
+    const itemsContainer = document.getElementById('shopping-items');
+
+    const emptyState = document.getElementById('shopping-empty');
+
+    const searchContainer = document.getElementById('shopping-search');
+    const searchInput = document.getElementById('shopping-search-input');
+    const searchEmpty = document.getElementById('shopping-search-empty');
+
+    const clearForm = document.getElementById('shopping-clear-form');
+
+    const totalCount = document.getElementById('shopping-total-count');
+    const totalCountSecondary = document.getElementById('shopping-total-count-secondary');
+    const boughtCount = document.getElementById('shopping-bought-count');
+
+    const priceToggle = document.getElementById('price-mode-toggle');
+    const priceTotal = document.getElementById('shopping-price-total');
+    const priceTotalValue = document.getElementById('shopping-price-total-value');
+
+    const toggleUrl = listCard.dataset.toggleUrl;
+    const deleteUrl = listCard.dataset.deleteUrl;
+    const priceToggleUrl = listCard.dataset.priceToggleUrl;
+    const priceUrl = listCard.dataset.priceUrl;
+
+    const csrfToken = addForm.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+
+    const reduzirMovimento = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    let mostrarPrecos = {{ lista.mostrar_precos|yesno:"true,false" }};
+
+
+    // ==========================================
+    // NORMALIZAÇÃO DE TEXTO
+    // ==========================================
+
+    function normalizarTexto(texto) {
+
+        return String(texto || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLocaleLowerCase('pt-BR')
+            .trim();
+
+    }
+
+
+    // ==========================================
+    // CONTADORES
+    // ==========================================
+
+    function atualizarContadores(total, comprados) {
+
+        totalCount.textContent = total;
+        totalCountSecondary.textContent = total;
+        boughtCount.textContent = comprados;
+
+        clearForm.hidden = comprados === 0;
+
+    }
+
+
+    // ==========================================
+    // PREÇOS
+    // ==========================================
+
+    function formatarMoeda(valor) {
+
+        return Number(valor || 0).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+
+    }
+
+
+    function atualizarTotalPreco(valor) {
+
+        if (priceTotalValue) {
+            priceTotalValue.textContent = formatarMoeda(valor);
+        }
+
+    }
+
+
+    // ==========================================
+    // ANIMAÇÃO DOS PREÇOS
+    // ==========================================
+
+    function aplicarAnimacaoPreco(campo, ativado) {
+
+        if (!campo) return;
+
+        campo.classList.toggle('is-visible', ativado);
+
+        campo.querySelectorAll('input').forEach(function (input) {
+            input.disabled = !ativado;
+        });
+
+    }
+
+
+    function atualizarVisibilidadePrecos() {
+
+        aplicarAnimacaoPreco(addPriceField, mostrarPrecos);
+
+        listCard.querySelectorAll('[data-price-field]').forEach(function (campo) {
+            aplicarAnimacaoPreco(campo, mostrarPrecos);
+        });
+
+        aplicarAnimacaoPreco(priceTotal, mostrarPrecos);
+
+    }
+
+
+    // ==========================================
+    // ANIMAÇÕES DE ENTRADA E SAÍDA
+    // ==========================================
+
+    function animarEntradaItem(elemento) {
+
+        if (reduzirMovimento) return;
+
+        const altura = elemento.offsetHeight;
+
+        const estilo = getComputedStyle(elemento);
+
+        const paddingTop = estilo.paddingTop;
+        const paddingBottom = estilo.paddingBottom;
+        const marginTop = estilo.marginTop;
+        const marginBottom = estilo.marginBottom;
+
+        const animacao = elemento.animate(
+            [
+                {
+                    height: '0px',
+                    opacity: 0,
+                    transform: 'translateY(-10px)',
+                    paddingTop: '0px',
+                    paddingBottom: '0px',
+                    marginTop: '0px',
+                    marginBottom: '0px'
+                },
+                {
+                    height: altura + 'px',
+                    opacity: 1,
+                    transform: 'translateY(0)',
+                    paddingTop: paddingTop,
+                    paddingBottom: paddingBottom,
+                    marginTop: marginTop,
+                    marginBottom: marginBottom
+                }
+            ],
+            {
+                duration: 450,
+                easing: 'cubic-bezier(.22, 1, .36, 1)'
+            }
+        );
+
+        animacao.onfinish = function () {
+            animacao.cancel();
+        };
+
+    }
+
+
+    function animarRemocaoItem(elemento) {
+
+        if (!elemento) return Promise.resolve();
+
+        if (reduzirMovimento) {
+            elemento.remove();
+            return Promise.resolve();
+        }
+
+        const altura = elemento.offsetHeight;
+        const estilo = getComputedStyle(elemento);
+
+        const animacao = elemento.animate(
+            [
+                {
+                    height: altura + 'px',
+                    opacity: 1,
+                    transform: 'translateY(0)',
+                    paddingTop: estilo.paddingTop,
+                    paddingBottom: estilo.paddingBottom,
+                    marginTop: estilo.marginTop,
+                    marginBottom: estilo.marginBottom
+                },
+                {
+                    height: '0px',
+                    opacity: 0,
+                    transform: 'translateY(-12px)',
+                    paddingTop: '0px',
+                    paddingBottom: '0px',
+                    marginTop: '0px',
+                    marginBottom: '0px'
+                }
+            ],
+            {
+                duration: 380,
+                easing: 'cubic-bezier(.55, 0, .1, 1)',
+                fill: 'forwards'
+            }
+        );
+
+        return animacao.finished
+            .catch(function () {})
+            .then(function () {
+                elemento.remove();
+            });
+
+    }
+
+
+    function animarEntradaCategoria(elemento) {
+
+        if (reduzirMovimento) return;
+
+        const animacao = elemento.animate(
+            [
+                {
+                    opacity: 0,
+                    transform: 'translateY(-8px)'
+                },
+                {
+                    opacity: 1,
+                    transform: 'translateY(0)'
+                }
+            ],
+            {
+                duration: 400,
+                easing: 'cubic-bezier(.22, 1, .36, 1)'
+            }
+        );
+
+        animacao.onfinish = function () {
+            animacao.cancel();
+        };
+
+    }
+
+
+    // ==========================================
+    // ATIVAR OU DESATIVAR MODO DE PREÇOS
+    // ==========================================
+
+    priceToggle.addEventListener('change', async function () {
+
+        const estadoAnterior = mostrarPrecos;
+        const novoEstado = priceToggle.checked;
+
+        priceToggle.disabled = true;
+
+        const formData = new FormData();
+
+        formData.append('ativado', novoEstado ? 'true' : 'false');
+        formData.append('csrfmiddlewaretoken', csrfToken);
+
+        try {
+
+            const response = await fetch(priceToggleUrl, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.sucesso) {
+                throw new Error(
+                    data.erro || 'Não foi possível alterar o modo de preços.'
+                );
+            }
+
+            mostrarPrecos = data.mostrar_precos;
+
+            atualizarVisibilidadePrecos();
+            atualizarTotalPreco(data.total_estimado);
+
+        } catch (error) {
+
+            mostrarPrecos = estadoAnterior;
+            priceToggle.checked = estadoAnterior;
+
+            atualizarVisibilidadePrecos();
+
+            alert(error.message);
+
+        } finally {
+
+            priceToggle.disabled = false;
+
+        }
+
+    });
+
+
+    // ==========================================
+    // SALVAR PREÇO EDITADO
+    // ==========================================
+
+    listCard.addEventListener('change', async function (event) {
+
+        const input = event.target.closest('[data-price-input]');
+
+        if (!input) return;
+
+        const item = input.closest('[data-shopping-item]');
+        const itemId = item.dataset.id;
+
+        const formData = new FormData();
+
+        formData.append('preco', input.value);
+        formData.append('csrfmiddlewaretoken', csrfToken);
+
+        input.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                priceUrl.replace('999999', itemId),
+                {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.sucesso) {
+                throw new Error(
+                    data.erro || 'Não foi possível salvar o preço.'
+                );
+            }
+
+            atualizarTotalPreco(data.total_estimado);
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            input.disabled = !mostrarPrecos;
+
+        }
+
+    });
+
+
+    // ==========================================
+    // ESTADO VAZIO
+    // ==========================================
+
+    function atualizarEstadoVazio() {
+
+        const temItens = itemsContainer.querySelector('[data-shopping-item]');
+
+        emptyState.hidden = !!temItens;
+        itemsContainer.hidden = !temItens;
+        searchContainer.hidden = !temItens;
+
+        if (!temItens) {
+            searchEmpty.hidden = true;
+        }
+
+    }
+
+
+    // ==========================================
+    // CATEGORIAS
+    // ==========================================
+
+    function atualizarCategoria(categoria) {
+
+        if (!categoria) return;
+
+        const itens = categoria.querySelectorAll('[data-shopping-item]');
+
+        const contador = categoria.querySelector('[data-category-count]');
+
+        if (contador) {
+            contador.textContent = itens.length;
+        }
+
+        if (itens.length === 0) {
+            categoria.remove();
+        }
+
+    }
+
+
+    function encontrarCategoria(nome) {
+
+        const nomeNormalizado = normalizarTexto(nome);
+
+        return Array.from(
+            itemsContainer.querySelectorAll('[data-category]')
+        ).find(function (categoria) {
+
+            return normalizarTexto(
+                categoria.dataset.categoryName
+            ) === nomeNormalizado;
+
+        });
+
+    }
+
+
+    function ordenarCategorias() {
+
+        const grupos = Array.from(
+            itemsContainer.querySelectorAll('[data-category]')
+        );
+
+        grupos.sort(function (a, b) {
+
+            const nomeA = a.dataset.categoryName || '';
+            const nomeB = b.dataset.categoryName || '';
+
+            return nomeA.localeCompare(nomeB, 'pt-BR');
+
+        });
+
+        grupos.forEach(function (grupo) {
+            itemsContainer.appendChild(grupo);
+        });
+
+    }
+
+
+    // ==========================================
+    // PESQUISA NA LISTA
+    // ==========================================
+
+    function aplicarPesquisa() {
+
+        const termo = normalizarTexto(searchInput.value);
+
+        let encontrados = 0;
+
+        itemsContainer.querySelectorAll('[data-shopping-item]').forEach(function (item) {
+
+            const conteudo = normalizarTexto(item.dataset.search);
+            const corresponde = conteudo.includes(termo);
+
+            item.hidden = !corresponde;
+
+            if (corresponde) {
+                encontrados++;
+            }
+
+        });
+
+        itemsContainer.querySelectorAll('[data-category]').forEach(function (categoria) {
+
+            const possuiVisivel = categoria.querySelector(
+                '[data-shopping-item]:not([hidden])'
+            );
+
+            categoria.hidden = !possuiVisivel;
+
+        });
+
+        searchEmpty.hidden = encontrados > 0;
+
+    }
+
+
+    // ==========================================
+    // CRIAR ELEMENTO DE PRODUTO
+    // ==========================================
+
+    function criarItem(item) {
+
+        const elemento = document.createElement('div');
+
+        elemento.className = 'shopping-item';
+        elemento.dataset.shoppingItem = '';
+        elemento.dataset.id = item.id;
+
+        elemento.dataset.search = [
+            item.nome,
+            item.quantidade,
+            item.categoria
+        ].join(' ');
+
+
+        // Marcar como comprado.
+
+        const toggleForm = document.createElement('form');
+
+        toggleForm.method = 'POST';
+        toggleForm.action = toggleUrl.replace('999999', item.id);
+        toggleForm.className = 'shopping-check-form';
+        toggleForm.dataset.ajaxAction = 'toggle';
+
+        const toggleToken = document.createElement('input');
+
+        toggleToken.type = 'hidden';
+        toggleToken.name = 'csrfmiddlewaretoken';
+        toggleToken.value = csrfToken;
+
+        const toggleButton = document.createElement('button');
+
+        toggleButton.type = 'submit';
+        toggleButton.className = 'shopping-check-button';
+        toggleButton.setAttribute('aria-label', 'Marcar como comprado');
+
+        toggleForm.appendChild(toggleToken);
+        toggleForm.appendChild(toggleButton);
+
+
+        // Informações do produto.
+
+        const info = document.createElement('div');
+        info.className = 'shopping-item-info';
+
+        const nome = document.createElement('strong');
+        nome.textContent = item.nome;
+
+        info.appendChild(nome);
+
+        if (item.quantidade) {
+
+            const quantidade = document.createElement('span');
+            quantidade.textContent = item.quantidade;
+
+            info.appendChild(quantidade);
+
+        }
+
+
+        // Preço do produto.
+
+        const priceField = document.createElement('div');
+
+        priceField.className = 'shopping-price-reveal';
+        priceField.dataset.priceField = '';
+
+        const priceInner = document.createElement('div');
+        priceInner.className = 'shopping-price-reveal-inner';
+
+        const priceContent = document.createElement('div');
+        priceContent.className = 'shopping-item-price';
+
+        const priceLabel = document.createElement('span');
+        priceLabel.textContent = 'R$';
+
+        const priceInput = document.createElement('input');
+
+        priceInput.type = 'number';
+        priceInput.min = '0';
+        priceInput.step = '0.01';
+        priceInput.placeholder = '0,00';
+
+        priceInput.value = item.preco ?? '';
+        priceInput.dataset.priceInput = '';
+
+        priceInput.setAttribute(
+            'aria-label',
+            'Preço de ' + item.nome
+        );
+
+        priceContent.appendChild(priceLabel);
+        priceContent.appendChild(priceInput);
+
+        priceInner.appendChild(priceContent);
+        priceField.appendChild(priceInner);
+
+        aplicarAnimacaoPreco(priceField, mostrarPrecos);
+
+
+        // Excluir produto.
+
+        const deleteForm = document.createElement('form');
+
+        deleteForm.method = 'POST';
+        deleteForm.action = deleteUrl.replace('999999', item.id);
+        deleteForm.dataset.ajaxAction = 'delete';
+
+        const deleteToken = document.createElement('input');
+
+        deleteToken.type = 'hidden';
+        deleteToken.name = 'csrfmiddlewaretoken';
+        deleteToken.value = csrfToken;
+
+        const deleteButton = document.createElement('button');
+
+        deleteButton.type = 'submit';
+        deleteButton.className = 'shopping-delete-button';
+
+        deleteButton.setAttribute(
+            'aria-label',
+            'Excluir ' + item.nome
+        );
+
+        const deleteIcon = document.createElement('i');
+        deleteIcon.className = 'bi bi-trash';
+
+        deleteButton.appendChild(deleteIcon);
+
+        deleteForm.appendChild(deleteToken);
+        deleteForm.appendChild(deleteButton);
+
+
+        // Montar produto.
+
+        elemento.appendChild(toggleForm);
+        elemento.appendChild(info);
+        elemento.appendChild(priceField);
+        elemento.appendChild(deleteForm);
+
+        return elemento;
+
+    }
+
+
+    // ==========================================
+    // ADICIONAR PRODUTO À CATEGORIA
+    // ==========================================
+
+    function adicionarNaCategoria(item) {
+
+        const nomeCategoria = item.categoria || 'Outros';
+
+        let categoria = encontrarCategoria(nomeCategoria);
+
+        if (!categoria) {
+
+            categoria = document.createElement('section');
+
+            categoria.className = 'shopping-category';
+            categoria.dataset.category = '';
+            categoria.dataset.categoryName = nomeCategoria;
+
+            const titulo = document.createElement('h3');
+
+            titulo.className = 'shopping-category-title';
+
+            const nome = document.createTextNode(nomeCategoria + ' ');
+
+            const contador = document.createElement('span');
+
+            contador.dataset.categoryCount = '';
+            contador.textContent = '0';
+
+            titulo.appendChild(nome);
+            titulo.appendChild(contador);
+
+            const lista = document.createElement('div');
+
+            lista.className = 'shopping-category-items';
+
+            categoria.appendChild(titulo);
+            categoria.appendChild(lista);
+
+            itemsContainer.appendChild(categoria);
+
+            animarEntradaCategoria(categoria);
+
+        }
+
+        const listaCategoria = categoria.querySelector(
+            '.shopping-category-items'
+        );
+
+        const novoItem = criarItem(item);
+
+        listaCategoria.appendChild(novoItem);
+
+        atualizarCategoria(categoria);
+        ordenarCategorias();
+
+        aplicarPesquisa();
+        atualizarEstadoVazio();
+
+        animarEntradaItem(novoItem);
+
+    }
+
+
+    // ==========================================
+    // MONTAR QUANTIDADE E UNIDADE
+    // ==========================================
+
+    function montarQuantidade() {
+
+        const quantidade = quantityInput.value.trim();
+        const unidade = unitSelect.value;
+
+        if (!quantidade) {
+            quantityHidden.value = '';
+            return;
+        }
+
+        const valor = Number(quantidade);
+
+        if (!Number.isFinite(valor) || valor <= 0) {
+            quantityHidden.value = '';
+            return;
+        }
+
+        let unidadeFinal = unidade;
+
+        if (unidade === 'unidade') {
+            unidadeFinal = valor === 1 ? 'unidade' : 'unidades';
+        }
+
+        if (unidade === 'pacote') {
+            unidadeFinal = valor === 1 ? 'pacote' : 'pacotes';
+        }
+
+        quantityHidden.value = `${quantidade} ${unidadeFinal}`;
+
+    }
+
+
+    // ==========================================
+    // ENVIO AJAX
+    // ==========================================
+
+    async function enviarFormulario(form) {
+
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.sucesso) {
+            throw new Error(
+                data.erro || 'Não foi possível concluir a ação.'
+            );
+        }
+
+        return data;
+
+    }
+
+
+    // ==========================================
+    // ADICIONAR PRODUTO
+    // ==========================================
+
+    addForm.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        const button = addForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (!productInput.value.trim()) return;
+
+        montarQuantidade();
+
+        if (quantityInput.value.trim() && !quantityHidden.value) {
+            alert('Informe uma quantidade válida.');
+            return;
+        }
+
+        if (mostrarPrecos && initialPriceInput.value.trim() !== '') {
+
+            const preco = Number(initialPriceInput.value);
+
+            if (!Number.isFinite(preco) || preco < 0) {
+                alert('Informe um preço válido.');
+                return;
+            }
+
+        }
+
+        button.disabled = true;
+
+        try {
+
+            const data = await enviarFormulario(addForm);
+
+            adicionarNaCategoria(data.item);
+
+            atualizarContadores(
+                data.total_itens,
+                data.itens_comprados
+            );
+
+            atualizarTotalPreco(data.total_estimado);
+
+            addForm.reset();
+
+            suggestions.innerHTML = '';
+            suggestions.hidden = true;
+
+            atualizarVisibilidadePrecos();
+
+            productInput.focus();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+
+
+    // ==========================================
+    // MARCAR, DESMARCAR E EXCLUIR
+    // ==========================================
+
+    listCard.addEventListener('submit', async function (event) {
+
+        const form = event.target.closest('form[data-ajax-action]');
+
+        if (!form) return;
+
+        event.preventDefault();
+
+        const action = form.dataset.ajaxAction;
+        const itemElement = form.closest('[data-shopping-item]');
+
+        if (!itemElement || itemElement.dataset.removing === 'true') {
+            return;
+        }
+
+        // Evita cliques repetidos durante a requisição.
+
+        const buttons = itemElement.querySelectorAll('button');
+
+        buttons.forEach(function (button) {
+            button.disabled = true;
+        });
+
+        try {
+
+            const data = await enviarFormulario(form);
+
+            if (action === 'toggle') {
+
+                itemElement.classList.toggle(
+                    'is-completed',
+                    data.comprado
+                );
+
+                const button = form.querySelector('button');
+
+                button.innerHTML = data.comprado
+                    ? '<i class="bi bi-check-lg"></i>'
+                    : '';
+
+                button.setAttribute(
+                    'aria-label',
+                    data.comprado
+                        ? 'Desmarcar'
+                        : 'Marcar como comprado'
+                );
+
+            }
+
+            if (action === 'delete') {
+
+                itemElement.dataset.removing = 'true';
+
+                const categoria = itemElement.closest('[data-category]');
+
+                // Anima antes de remover o elemento.
+                await animarRemocaoItem(itemElement);
+
+                atualizarCategoria(categoria);
+
+                aplicarPesquisa();
+                atualizarEstadoVazio();
+
+            }
+
+            atualizarContadores(
+                data.total_itens,
+                data.itens_comprados
+            );
+
+            atualizarTotalPreco(data.total_estimado);
+
+        } catch (error) {
+
+            buttons.forEach(function (button) {
+                button.disabled = false;
+            });
+
+            delete itemElement.dataset.removing;
+
+            alert(error.message);
+
+        }
+
+    });
+
+
+    // ==========================================
+    // LIMPAR PRODUTOS COMPRADOS
+    // ==========================================
+
+    clearForm.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        if (!confirm('Deseja remover todos os produtos comprados?')) {
+            return;
+        }
+
+        const button = clearForm.querySelector('button');
+
+        button.disabled = true;
+
+        try {
+
+            const data = await enviarFormulario(clearForm);
+
+            const itensComprados = Array.from(
+                itemsContainer.querySelectorAll(
+                    '[data-shopping-item].is-completed'
+                )
+            );
+
+            // Anima todos os itens comprados.
+            await Promise.all(
+                itensComprados.map(function (item) {
+                    return animarRemocaoItem(item);
+                })
+            );
+
+            itemsContainer.querySelectorAll('[data-category]').forEach(
+                function (categoria) {
+                    atualizarCategoria(categoria);
+                }
+            );
+
+            atualizarContadores(
+                data.total_itens,
+                data.itens_comprados
+            );
+
+            atualizarTotalPreco(data.total_estimado);
+
+            aplicarPesquisa();
+            atualizarEstadoVazio();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+
+
+    // ==========================================
+    // SUGESTÕES DE INGREDIENTES
+    // ==========================================
+
+    let suggestionTimer;
+    let currentRequest = 0;
+
+    productInput.addEventListener('input', function () {
+
+        clearTimeout(suggestionTimer);
+
+        currentRequest++;
+
+        const termo = this.value.trim();
+
+        suggestions.innerHTML = '';
+        suggestions.hidden = true;
+
+        if (termo.length < 2) return;
+
+        suggestionTimer = setTimeout(async function () {
+
+            const requestId = currentRequest;
+
+            try {
+
+                const url = "{% url 'lista_compras:sugerir_ingredientes' %}";
+
+                const response = await fetch(
+                    `${url}?q=${encodeURIComponent(termo)}`,
+                    {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    }
+                );
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+
+                if (requestId !== currentRequest) return;
+
+                suggestions.innerHTML = '';
+
+                data.ingredientes.forEach(function (ingrediente) {
+
+                    const option = document.createElement('button');
+
+                    option.type = 'button';
+                    option.className = 'shopping-suggestion-item';
+
+                    const nome = document.createElement('strong');
+                    nome.textContent = ingrediente.nome;
+
+                    const categoria = document.createElement('span');
+                    categoria.textContent = ingrediente.categoria || 'Outros';
+
+                    option.appendChild(nome);
+                    option.appendChild(categoria);
+
+                    option.addEventListener('click', function () {
+
+                        productInput.value = ingrediente.nome;
+
+                        const unidadeSugerida = normalizarTexto(
+                            ingrediente.unidade_sugerida
+                        );
+
+                        const unidadesPermitidas = [
+                            'kg',
+                            'unidade',
+                            'pacote'
+                        ];
+
+                        if (unidadesPermitidas.includes(unidadeSugerida)) {
+                            unitSelect.value = unidadeSugerida;
+                        } else {
+                            unitSelect.value = 'unidade';
+                        }
+
+                        suggestions.innerHTML = '';
+                        suggestions.hidden = true;
+
+                        productInput.focus();
+
+                    });
+
+                    suggestions.appendChild(option);
+
+                });
+
+                suggestions.hidden = data.ingredientes.length === 0;
+
+            } catch (error) {
+
+                console.error(
+                    'Erro ao buscar ingredientes:',
+                    error
+                );
+
+            }
+
+        }, 200);
+
+    });
+
+
+    // ==========================================
+    // FECHAR SUGESTÕES AO CLICAR FORA
+    // ==========================================
+
+    document.addEventListener('click', function (event) {
+
+        if (
+            !productInput.contains(event.target) &&
+            !suggestions.contains(event.target)
+        ) {
+            suggestions.hidden = true;
+        }
+
+    });
+
+
+    // ==========================================
+    // PESQUISA NA LISTA
+    // ==========================================
+
+    searchInput.addEventListener('input', aplicarPesquisa);
+
+
+    // ==========================================
+    // INICIALIZAÇÃO
+    // ==========================================
+
+    atualizarEstadoVazio();
+    atualizarVisibilidadePrecos();
+
+});
+</script>
+
+{% endblock %}

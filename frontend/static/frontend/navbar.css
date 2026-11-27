@@ -1,148 +1,200 @@
 
-/* =====================================================
-   CABEÇALHO
-   ===================================================== */
+/* ==========================================
+   NAVBAR
+========================================== */
 
 .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 1000;
     width: 100%;
-    background: #ffffff;
-    border-bottom: 1px solid #eceef2;
+    background: #111111;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 5px 24px rgba(0, 0, 0, 0.08);
 }
 
 .site-header .navbar {
     min-height: 82px;
-    padding: 0;
+    padding: 12px 0;
 }
 
-.site-header .container {
-    min-height: 82px;
-}
-
-/* =====================================================
-   LOGO
-   ===================================================== */
+/* ==========================================
+   MARCA
+========================================== */
 
 .site-header .navbar-brand {
     display: inline-flex;
     align-items: center;
-    gap: 11px;
-    padding: 0;
+    gap: 12px;
     margin: 0;
+    padding: 0;
     text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.site-header .navbar-brand:hover {
+    opacity: 0.8;
 }
 
 .brand-icon {
-    width: 42px;
-    height: 42px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #3b0072;
-    color: #ffffff;
+    width: 44px;
+    height: 44px;
+    color: #111111;
+    background: #ffffff;
     border-radius: 12px;
 }
 
 .brand-icon svg {
     width: 23px;
     height: 23px;
-    stroke-width: 1.8;
+    stroke-width: 2.2;
 }
 
 .brand-name {
-    color: #111111;
-    font-size: 23px;
+    color: #ffffff;
+    font-size: 22px;
     font-weight: 800;
-    letter-spacing: -1.2px;
+    letter-spacing: -0.9px;
 }
 
 .brand-name span {
-    color: #3b0072;
+    color: #bdbdbd;
+    font-weight: 500;
 }
 
-/* =====================================================
-   LINKS DO MENU
-   ===================================================== */
+/* ==========================================
+   NAVEGAÇÃO
+========================================== */
 
 .site-header .navbar-nav {
-    gap: 8px;
+    gap: 7px;
 }
 
 .site-header .nav-link {
     position: relative;
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 9px;
-    padding: 12px 17px !important;
-    color: #626875;
-    font-size: 14px;
+
+    min-height: 44px;
+    padding: 11px 15px !important;
+
+    color: #b8b8b8;
+    font-size: 13px;
     font-weight: 600;
-    border-radius: 8px;
-    transition: color 0.2s ease, background 0.2s ease;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .site-header .nav-link svg {
     width: 17px;
     height: 17px;
-    stroke-width: 1.8;
+    stroke-width: 1.9;
 }
 
 .site-header .nav-link:hover {
-    color: #3b0072;
-    background: #f5f0fa;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
 }
 
+/* ==========================================
+   LINK SELECIONADO
+========================================== */
+
+/* Todos os links selecionados ficam iguais */
 .site-header .nav-link.active {
-    color: #3b0072;
-    background: #f5f0fa;
+    color: #111111 !important;
+    background: #ffffff !important;
+    border-color: #ffffff !important;
 }
 
-/* =====================================================
+/* Ícones dos links selecionados */
+.site-header .nav-link.active svg {
+    color: #111111;
+    stroke: #111111;
+}
+
+/* Remove qualquer linha decorativa */
+.site-header .nav-link.active::after {
+    display: none;
+}
+
+/* ==========================================
+   LISTA DE COMPRAS
+========================================== */
+
+.site-header .shopping-nav-link {
+    margin-left: 7px;
+}
+
+/* ==========================================
    BOTÃO MOBILE
-   ===================================================== */
+========================================== */
 
 .site-header .navbar-toggler {
     display: none;
     align-items: center;
     justify-content: center;
-    width: 43px;
-    height: 43px;
+
+    width: 44px;
+    height: 44px;
     padding: 0;
-    color: #222;
-    background: #f5f6f8;
-    border: 1px solid #e8e9ed;
-    border-radius: 9px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
     box-shadow: none;
 }
 
 .site-header .navbar-toggler svg {
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
 }
 
-@media (max-width: 991px) {
+.site-header .navbar-toggler:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.site-header .navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (min-width: 992px) {
+    .site-header .navbar-collapse {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 991.98px) {
+
     .site-header .navbar-toggler {
         display: flex;
     }
-}
-
-/* =====================================================
-   RESPONSIVIDADE
-   ===================================================== */
-
-@media (max-width: 991px) {
 
     .site-header .navbar {
-        padding: 12px 0;
-    }
-
-    .site-header .container {
-        min-height: auto;
+        min-height: 72px;
     }
 
     .site-header .navbar-collapse {
-        padding-top: 16px;
+        padding: 16px 0 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.09);
+        margin-top: 12px;
     }
 
     .site-header .navbar-nav {
@@ -151,74 +203,27 @@
     }
 
     .site-header .nav-link {
-        padding: 13px 14px !important;
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 14px !important;
+        border-radius: 9px;
     }
 
-}
-
-
-/* =====================================================
-   MENU ESCURO — VÍDEO ABERTO
-   ===================================================== */
-
-body:has(.discover:not(.has-results)) .site-header {
-    background: #080808;
-    border-bottom: none;
-    transition: background 0.35s ease;
-}
-
-body:has(.discover:not(.has-results)) .brand-name {
-    color: #ffffff;
-}
-
-body:has(.discover:not(.has-results)) .brand-name span {
-    color: #b58be8;
-}
-
-body:has(.discover:not(.has-results)) .site-header .nav-link {
-    color: #c7c7c7;
-}
-
-body:has(.discover:not(.has-results)) .site-header .nav-link:hover,
-body:has(.discover:not(.has-results)) .site-header .nav-link.active {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
-}
-
-body:has(.discover:not(.has-results)) .site-header .navbar-toggler {
-    color: #ffffff;
-    background: #202020;
-    border-color: #383838;
-}
-
-/* =====================================================
-   MENU MOBILE ESCURO
-   ===================================================== */
-
-@media (max-width: 991px) {
-
-    body:has(.discover:not(.has-results)) .site-header .navbar-collapse {
-        background: #080808;
-    }
-
-    body:has(.discover:not(.has-results)) .site-header .nav-link {
-        color: #dddddd;
-    }
-
-    body:has(.discover:not(.has-results)) .site-header .nav-link:hover,
-    body:has(.discover:not(.has-results)) .site-header .nav-link.active {
-        color: #ffffff;
-        background: #242424;
+    .site-header .shopping-nav-link {
+        margin-left: 0;
     }
 }
 
-/* =====================================================
-   TRANSIÇÃO ENTRE OS MODOS
-   ===================================================== */
+/* ==========================================
+   ACESSIBILIDADE
+========================================== */
 
-.site-header,
-.site-header .nav-link,
-.site-header .brand-name,
-.site-header .navbar-toggler {
-    transition: all 0.35s ease;
+@media (prefers-reduced-motion: reduce) {
+    .site-header *,
+    .site-header *::before,
+    .site-header *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

@@ -1252,3 +1252,14 @@
     }
 
 }
+
+
+.recipe-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.recipe-card-link:hover {
+    color: inherit;
+}

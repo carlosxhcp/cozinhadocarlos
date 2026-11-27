@@ -87,9 +87,27 @@ class ReceitaForm(forms.ModelForm):
 
 
 class ReceitaIngredienteForm(forms.ModelForm):
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         self.fields['ingrediente'].empty_label = ''
+
+        categorias_alimenticias = [
+            'Hortifruti',
+            'Carnes e aves',
+            'Peixes e frutos do mar',
+            'Laticínios e ovos',
+            'Mercearia',
+            'Padaria',
+            'Congelados',
+            'Bebidas',
+        ]
+
+        self.fields['ingrediente'].queryset = Ingrediente.objects.filter(
+            categoria__in=categorias_alimenticias
+        ).order_by('nome')
+
     class Meta:
         model = ReceitaIngrediente
 

@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'cloudinary',
 
     # Aplicativos do projeto
+    'lista_compras',
     'categorias',
     'receitas',
     'ingredientes',
