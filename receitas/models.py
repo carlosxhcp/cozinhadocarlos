@@ -1,9 +1,5 @@
+import re
 from django.db import models
-
-
-
-from django.db import models
-
 
 class Receita(models.Model):
 
@@ -23,6 +19,12 @@ class Receita(models.Model):
         verbose_name='Status'
     )
 
+    referencias = models.TextField(
+        "Referências",
+        blank=True,
+        help_text="Uma referência por linha. Ex.: livros, sites, autores.",
+    )
+
     categoria = models.ForeignKey(
         'categorias.Categoria',
         on_delete=models.PROTECT,
@@ -36,6 +38,33 @@ class Receita(models.Model):
         null=True,
         verbose_name='Imagem'
     )
+    video_url = models.URLField(
+        "Link do vídeo",
+        blank=True,
+        help_text="Cole o link normal do YouTube ou Vimeo.",
+    )
+
+    @property
+    def video_embed_url(self):
+        """Converte links normais em URL de embed."""
+        url = (self.video_url or "").strip()
+        if not url:
+            return ""
+
+        # YouTube: watch?v=ID, youtu.be/ID, shorts/ID, embed/ID
+        yt = re.search(
+            r"(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([\w-]{11})",
+            url,
+        )
+        if yt:
+            return f"https://www.youtube.com/embed/{yt.group(1)}?rel=0"
+
+        # Vimeo: vimeo.com/ID
+        vm = re.search(r"vimeo\.com/(?:video/)?(\d+)", url)
+        if vm:
+            return f"https://player.vimeo.com/video/{vm.group(1)}"
+
+        return ""
 
     ingredientes = models.ManyToManyField(
         'ingredientes.Ingrediente',
@@ -59,6 +88,8 @@ class Receita(models.Model):
         auto_now=True,
         verbose_name='Última atualização'
     )
+
+    
 
     class Meta:
         verbose_name = 'Receita'

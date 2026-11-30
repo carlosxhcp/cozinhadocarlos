@@ -112,10 +112,7 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # BANCO DE DADOS
 # ==========================================================
 
-DATABASE_URL = (
-    os.environ.get('DATABASE_URL')
-    or os.environ.get('DATABASE_URL_UNPOOLED')
-)
+DATABASE_URL = os.environ.get('DATABASE_URL')
 
 if DATABASE_URL:
     DATABASES = {
@@ -126,11 +123,11 @@ if DATABASE_URL:
         )
     }
 
-    if not DATABASES['default'].get('ENGINE'):
-        raise RuntimeError(
-            'Não foi possível identificar o banco de dados. '
-            'Confira a DATABASE_URL.'
-        )
+elif os.environ.get('VERCEL') == '1':
+    raise RuntimeError(
+        'DATABASE_URL não configurada na Vercel. '
+        'Verifique as variáveis de ambiente.'
+    )
 
 else:
     DATABASES = {
@@ -256,3 +253,4 @@ LOGOUT_REDIRECT_URL = 'painel:login'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

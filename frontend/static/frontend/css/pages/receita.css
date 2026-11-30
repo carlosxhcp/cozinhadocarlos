@@ -1,240 +1,922 @@
+/* =========================================================
+   PÁGINA DE RECEITA
+   Branco + preto + roxo escuro
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap');
 
-/* CABEÇALHO */
-.recipe-header {
-    padding: 55px 0 35px;
-    background: #f8f7f4;
+
+:root {
+    --rp-purple: #3b0072;
+    --rp-purple-light: #6100bd;
+    --rp-purple-soft: #eceffe;
+    --rp-lilac: #f3ecff;
+    --rp-black: #111113;
+    --rp-text: #4a4a52;
+    --rp-muted: #8a8a94;
+    --rp-border: #ececf1;
+    --rp-radius: 22px;
+    --rp-sticky-top: 96px; /* ajuste conforme a altura do seu menu */
+    --rp-font: 'DM Sans', sans-serif;
 }
 
-.recipe-breadcrumb {
+/* ---------- Fonte: DM Sans em toda a página ---------- */
+.rp-progress,
+.rp-hero,
+.rp-video-section,
+.rp-content,
+.rp-hero *:not(.bi),
+.rp-video-section *:not(.bi),
+.rp-content *:not(.bi) {
+    font-family: var(--rp-font);
+}
+
+/* botões e campos não herdam a fonte por padrão */
+.rp-btn,
+.rp-play,
+.rp-check,
+.rp-hero button,
+.rp-video-section button,
+.rp-content button,
+.rp-content input {
+    font-family: inherit;
+}
+
+
+/* ---------- Barra de progresso ---------- */
+.rp-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--rp-purple), var(--rp-purple-light));
+}
+
+/* ---------- Títulos de seção ---------- */
+.rp-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--rp-purple-light);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+.rp-heading {
+    margin-bottom: 28px;
+}
+
+.rp-heading h2 {
+    margin: 0;
+    color: var(--rp-black);
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.rp-heading-sm {
+    margin-bottom: 20px;
+}
+
+.rp-heading-sm h2 {
+    font-size: 26px;
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.rp-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 40px 0 70px;
+    background: #fff;
+    isolation: isolate;
+}
+
+/* degradê em movimento */
+.rp-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.rp-hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0) 55%, #fff 100%);
+}
+
+.rp-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: .55;
+    will-change: transform;
+}
+
+.rp-blob-1 {
+    top: -140px;
+    left: -100px;
+    width: 460px;
+    height: 460px;
+    background: #d9c4ff;
+    animation: rpFloat1 16s ease-in-out infinite alternate;
+}
+
+.rp-blob-2 {
+    top: -60px;
+    right: -120px;
+    width: 520px;
+    height: 520px;
+    background: #e6e9ff;
+    animation: rpFloat2 20s ease-in-out infinite alternate;
+}
+
+.rp-blob-3 {
+    bottom: -120px;
+    left: 35%;
+    width: 380px;
+    height: 380px;
+    background: #efe1ff;
+    animation: rpFloat3 18s ease-in-out infinite alternate;
+}
+
+@keyframes rpFloat1 {
+    to { transform: translate(120px, 80px) scale(1.15); }
+}
+@keyframes rpFloat2 {
+    to { transform: translate(-140px, 90px) scale(.9); }
+}
+@keyframes rpFloat3 {
+    to { transform: translate(-100px, -60px) scale(1.2); }
+}
+
+/* breadcrumb */
+.rp-breadcrumb {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-bottom: 35px;
-    color: #999;
-    font-size: 12px;
+    margin-bottom: 40px;
+    color: var(--rp-muted);
+    font-size: 13px;
 }
 
-.recipe-breadcrumb a {
-    color: #777;
+.rp-breadcrumb a {
+    color: var(--rp-text);
     text-decoration: none;
+    transition: color .2s;
 }
 
-.recipe-breadcrumb a:hover {
-    color: #c47745;
+.rp-breadcrumb a:hover {
+    color: var(--rp-purple-light);
 }
 
-.recipe-breadcrumb i {
+.rp-breadcrumb i {
     font-size: 10px;
 }
 
-.recipe-title {
-    max-width: 850px;
+.rp-breadcrumb-current {
+    color: var(--rp-black);
+    font-weight: 600;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.recipe-category {
-    display: inline-block;
-    color: #c47745;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 15px;
+/* grid do hero */
+.rp-hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    align-items: center;
+    gap: 60px;
 }
 
-.recipe-title h1 {
-    font-size: clamp(35px, 5vw, 55px);
+.rp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    margin-bottom: 22px;
+    border-radius: 999px;
+    background: var(--rp-black);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.rp-pill i {
+    color: #c9a2ff;
+}
+
+.rp-hero-text h1 {
+    margin: 0 0 18px;
+    color: var(--rp-black);
+    font-size: clamp(36px, 5.2vw, 62px);
     font-weight: 800;
-    letter-spacing: -2px;
-    margin-bottom: 15px;
+    line-height: 1.05;
+    letter-spacing: -2.5px;
 }
 
-.recipe-title p {
-    max-width: 700px;
-    color: #777;
-    font-size: 15px;
-    line-height: 1.8;
+.rp-lead {
+    max-width: 560px;
+    margin: 0;
+    color: var(--rp-text);
+    font-size: 17px;
+    line-height: 1.75;
 }
 
-/* INFORMAÇÕES */
-.recipe-details {
+/* estatísticas */
+.rp-stats {
     display: flex;
-    gap: 45px;
-    margin-top: 30px;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
 }
 
-.recipe-detail-item {
+.rp-stat {
     display: flex;
     align-items: center;
     gap: 12px;
+    padding: 12px 18px 12px 14px;
+    border: 1px solid var(--rp-border);
+    border-radius: 16px;
+    background: rgba(255,255,255,.8);
+    backdrop-filter: blur(8px);
 }
 
-.recipe-detail-item > i {
-    color: #c47745;
-    font-size: 23px;
+.rp-stat > i {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--rp-lilac);
+    color: var(--rp-purple);
+    font-size: 18px;
 }
 
-.recipe-detail-item div {
+.rp-stat div {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    line-height: 1.25;
 }
 
-.recipe-detail-item span {
-    color: #888;
+.rp-stat span {
+    color: var(--rp-muted);
     font-size: 11px;
 }
 
-.recipe-detail-item strong {
-    font-size: 13px;
+.rp-stat strong {
+    color: var(--rp-black);
+    font-size: 14px;
     font-weight: 700;
 }
 
-/* IMAGEM */
-.recipe-cover {
-    padding: 35px 0 0;
+/* botões */
+.rp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
 }
 
-.recipe-cover img,
-.recipe-cover-placeholder {
+.rp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .2s, background .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+
+.rp-btn:hover {
+    transform: translateY(-2px);
+}
+
+.rp-btn-primary {
+    background: var(--rp-black);
+    color: #fff;
+}
+
+.rp-btn-primary:hover {
+    background: var(--rp-purple);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(59, 0, 114, .3);
+}
+
+.rp-btn-ghost {
+    background: #fff;
+    border-color: var(--rp-border);
+    color: var(--rp-black);
+}
+
+.rp-btn-ghost:hover {
+    border-color: var(--rp-purple);
+    color: var(--rp-purple);
+}
+
+.rp-btn-icon {
+    width: 48px;
+    padding: 0;
+    background: #fff;
+    border-color: var(--rp-border);
+    color: var(--rp-black);
+    font-size: 18px;
+}
+
+.rp-btn-icon:hover {
+    border-color: var(--rp-purple);
+    color: var(--rp-purple);
+}
+
+/* imagem do hero */
+.rp-hero-media {
+    position: relative;
+}
+
+.rp-hero-media::before {
+    content: "";
+    position: absolute;
+    inset: 22px -18px -18px 22px;
+    z-index: -1;
+    border-radius: 32px;
+    background: linear-gradient(135deg, var(--rp-purple), var(--rp-purple-light));
+    opacity: .9;
+}
+
+.rp-hero-media img,
+.rp-cover-placeholder {
+    display: block;
     width: 100%;
-    height: 480px;
+    aspect-ratio: 4 / 3.4;
     object-fit: cover;
+    border-radius: 28px;
+    box-shadow: 0 25px 60px rgba(17, 17, 19, .18);
 }
 
-.recipe-cover-placeholder {
+.rp-cover-placeholder {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    background: #f1efeb;
-    color: #999;
+    background: #f4f2f8;
+    color: var(--rp-muted);
     font-size: 14px;
 }
 
-.recipe-cover-placeholder i {
-    font-size: 40px;
+.rp-cover-placeholder i {
+    font-size: 44px;
 }
 
-/* CONTEÚDO */
-.recipe-content-section {
-    padding: 65px 0;
+/* =========================================================
+   VÍDEO
+   ========================================================= */
+.rp-video-section {
+    padding: 20px 0 70px;
 }
 
-.recipe-content-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 65px;
+.rp-video {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: 28px;
+    background: var(--rp-black);
+    box-shadow: 0 25px 60px rgba(17, 17, 19, .18);
 }
 
-.recipe-section-heading {
-    margin-bottom: 30px;
+.rp-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
 }
 
-.recipe-section-heading > span {
-    display: block;
-    color: #c47745;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 10px;
-}
-
-.recipe-section-heading h2 {
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    margin: 0;
-}
-
-/* INGREDIENTES */
-.recipe-ingredients {
-    align-self: start;
-    padding: 25px;
-    background: #f8f7f4;
-}
-
-.ingredients-list {
+.rp-video-placeholder {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    text-align: center;
+    color: rgba(255,255,255,.7);
+    background:
+        radial-gradient(circle at 20% 20%, rgba(97, 0, 189, .55), transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(59, 0, 114, .8), transparent 55%),
+        var(--rp-black);
+    background-size: 160% 160%, 160% 160%, auto;
+    animation: rpVideoBg 12s ease-in-out infinite alternate;
 }
 
-.ingredient-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 15px;
-    padding: 15px 0;
-    border-bottom: 1px solid #e8e5df;
-    font-size: 13px;
+@keyframes rpVideoBg {
+    to { background-position: 100% 100%, 0 0, 0 0; }
 }
 
-.ingredient-item:last-child {
-    border-bottom: none;
+.rp-video-placeholder strong {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
 }
 
-.ingredient-name {
-    color: #555;
+.rp-video-placeholder span {
+    max-width: 380px;
+    font-size: 14px;
 }
 
-.ingredient-item strong {
-    color: #202124;
+.rp-play {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin-bottom: 10px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--rp-purple);
+    font-size: 40px;
+    box-shadow: 0 0 0 12px rgba(255,255,255,.12);
+    animation: rpPulse 2.4s ease-out infinite;
+    cursor: default;
+}
+
+.rp-play i {
+    margin-left: 4px;
+}
+
+@keyframes rpPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255,255,255,.35); }
+    100% { box-shadow: 0 0 0 28px rgba(255,255,255,0); }
+}
+
+/* =========================================================
+   CONTEÚDO
+   ========================================================= */
+.rp-content {
+    padding: 0 0 90px;
+}
+
+.rp-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    align-items: start;
+    gap: 60px;
+}
+
+/* ---------- Ingredientes ---------- */
+.rp-ingredients {
+    position: sticky;
+    top: var(--rp-sticky-top);
+    padding: 28px;
+    border: 1px solid var(--rp-border);
+    border-radius: var(--rp-radius);
+    background: #fff;
+    box-shadow: 0 18px 45px rgba(17, 17, 19, .06);
+}
+
+.rp-checked-info {
+    margin-bottom: 14px;
+}
+
+.rp-bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--rp-purple-soft);
+}
+
+.rp-bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--rp-purple), var(--rp-purple-light));
+    transition: width .35s ease;
+}
+
+.rp-checked-info small {
+    display: block;
+    margin-top: 8px;
+    color: var(--rp-muted);
     font-size: 12px;
+}
+
+.rp-checked-info b {
+    color: var(--rp-black);
+}
+
+.rp-ingredient-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rp-ingredient-list li {
+    border-bottom: 1px solid var(--rp-border);
+}
+
+.rp-ingredient-list li:last-child {
+    border-bottom: 0;
+}
+
+.rp-ingredient {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    margin: 0;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.rp-check {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.rp-box {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #d4d4dc;
+    border-radius: 8px;
+    color: transparent;
+    font-size: 13px;
+    transition: all .2s;
+}
+
+.rp-ingredient:hover .rp-box {
+    border-color: var(--rp-purple-light);
+}
+
+.rp-check:checked + .rp-box {
+    border-color: var(--rp-purple);
+    background: var(--rp-purple);
+    color: #fff;
+}
+
+.rp-check:focus-visible + .rp-box {
+    outline: 3px solid rgba(97, 0, 189, .3);
+    outline-offset: 2px;
+}
+
+.rp-ingredient-name {
+    flex: 1;
+    color: var(--rp-black);
+    font-weight: 500;
+    transition: color .2s;
+}
+
+.rp-ingredient-qty {
+    color: var(--rp-purple);
+    font-size: 13px;
+    font-weight: 700;
     text-align: right;
 }
 
-/* MODO DE PREPARO */
-.preparation-text {
-    color: #666;
+.rp-ingredient.is-done .rp-ingredient-name,
+.rp-ingredient.is-done .rp-ingredient-qty {
+    color: #b3b3bd;
+    text-decoration: line-through;
+}
+
+.rp-empty {
+    padding: 14px 0;
+    color: var(--rp-muted);
+    font-size: 14px;
+}
+
+/* ---------- Modo de preparo ---------- */
+.rp-prep {
+    color: var(--rp-text);
+    font-size: 16.5px;
+    line-height: 1.9;
+}
+
+.rp-prep p {
+    margin: 0 0 22px;
+}
+
+.rp-prep h3,
+.rp-prep h4 {
+    margin: 34px 0 14px;
+    color: var(--rp-black);
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.rp-prep strong,
+.rp-prep b {
+    color: var(--rp-black);
+}
+
+.rp-prep img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 18px;
+}
+
+/* listas numeradas viram passos */
+.rp-prep ol {
+    counter-reset: step;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.rp-prep ol > li {
+    counter-increment: step;
+    position: relative;
+    margin-bottom: 16px;
+    padding: 20px 22px 20px 74px;
+    border: 1px solid var(--rp-border);
+    border-radius: 18px;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+
+.rp-prep ol > li:hover {
+    border-color: #d8c4f5;
+    box-shadow: 0 12px 30px rgba(59, 0, 114, .08);
+    transform: translateY(-2px);
+}
+
+.rp-prep ol > li::before {
+    content: counter(step);
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--rp-black);
+    color: #fff;
+    font-family: var(--rp-font);
     font-size: 15px;
-    line-height: 2;
+    font-weight: 700;
+    transition: background .2s;
 }
 
-.preparation-text p {
-    margin-bottom: 22px;
+.rp-prep ol > li:hover::before {
+    background: var(--rp-purple);
 }
 
-/* RESPONSIVIDADE */
-@media (max-width: 768px) {
+/* listas simples */
+.rp-prep ul {
+    margin: 0 0 24px;
+    padding-left: 22px;
+}
 
-    .recipe-header {
-        padding: 35px 0;
+.rp-prep ul li {
+    margin-bottom: 8px;
+}
+
+.rp-prep ul li::marker {
+    color: var(--rp-purple-light);
+}
+
+/* bloco final */
+.rp-done {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    padding: 24px 28px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--rp-purple), #24004a);
+    color: rgba(255,255,255,.8);
+}
+
+.rp-done > i {
+    font-size: 32px;
+    color: #d9b8ff;
+}
+
+.rp-done div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 14px;
+}
+
+.rp-done strong {
+    color: #fff;
+    font-size: 18px;
+}
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+@media (max-width: 992px) {
+
+    .rp-hero {
+        padding: 30px 0 50px;
     }
 
-    .recipe-details {
-        flex-wrap: wrap;
-        gap: 25px;
-    }
-
-    .recipe-cover img,
-    .recipe-cover-placeholder {
-        height: 300px;
-    }
-
-    .recipe-content-grid {
+    .rp-hero-grid {
         grid-template-columns: 1fr;
         gap: 45px;
     }
 
-    .recipe-ingredients {
-        padding: 20px;
+    .rp-hero-media {
+        order: -1;
+        margin: 0 18px 18px 0;
     }
 
-    .recipe-title h1 {
-        letter-spacing: -1px;
+    .rp-grid {
+        grid-template-columns: 1fr;
+        gap: 45px;
     }
 
+    .rp-ingredients {
+        position: static;
+    }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
 
-    .recipe-details {
+    .rp-breadcrumb {
+        margin-bottom: 25px;
+    }
+
+    .rp-breadcrumb-current {
+        display: none;
+    }
+
+    .rp-breadcrumb i:last-of-type {
+        display: none;
+    }
+
+    .rp-hero-text h1 {
+        letter-spacing: -1.5px;
+    }
+
+    .rp-lead {
+        font-size: 15.5px;
+    }
+
+    .rp-stat {
+        flex: 1 1 calc(50% - 7px);
+        padding: 10px 12px;
+    }
+
+    .rp-actions .rp-btn-primary {
+        flex: 1 1 100%;
+    }
+
+    .rp-actions .rp-btn-ghost {
+        flex: 1;
+    }
+
+    .rp-video,
+    .rp-hero-media img,
+    .rp-cover-placeholder {
+        border-radius: 20px;
+    }
+
+    .rp-play {
+        width: 64px;
+        height: 64px;
+        font-size: 30px;
+    }
+
+    .rp-video-placeholder strong {
+        font-size: 18px;
+    }
+
+    .rp-ingredients {
+        padding: 22px 18px;
+    }
+
+    .rp-prep {
+        font-size: 15.5px;
+    }
+
+    .rp-prep ol > li {
+        padding: 18px 16px 18px 64px;
+    }
+
+    .rp-prep ol > li::before {
+        left: 14px;
+    }
+
+    .rp-done {
         flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+    .rp-blob,
+    .rp-video-placeholder,
+    .rp-play {
+        animation: none;
+    }
+}
+
+/* Impressão */
+@media print {
+    .rp-progress,
+    .rp-hero-bg,
+    .rp-actions,
+    .rp-video-section,
+    .rp-done {
+        display: none !important;
     }
 
-    .recipe-cover img,
-    .recipe-cover-placeholder {
-        height: 230px;
+    .rp-hero {
+        padding: 0 0 20px;
     }
 
+    .rp-hero-grid,
+    .rp-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rp-hero-media::before {
+        display: none;
+    }
+
+    .rp-hero-media img {
+        max-height: 260px;
+        box-shadow: none;
+    }
+
+    .rp-ingredients {
+        position: static;
+        box-shadow: none;
+    }
+}
+
+/* ---------- Referências ---------- */
+.rp-refs {
+    margin-top: 48px;
+    padding: 26px 28px;
+    border: 1px solid var(--rp-border);
+    border-left: 4px solid var(--rp-purple);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.rp-refs-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.rp-refs-title i {
+    color: var(--rp-purple);
+    font-size: 20px;
+}
+
+.rp-refs-title h3 {
+    margin: 0;
+    color: var(--rp-black);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+}
+
+.rp-refs-text {
+    color: var(--rp-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.rp-refs-text p {
+    margin: 0 0 8px;
+}
+
+.rp-refs-text p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+    .rp-refs {
+        padding: 20px 18px;
+    }
 }

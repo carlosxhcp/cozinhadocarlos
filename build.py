@@ -27,7 +27,6 @@ from django.db import connections
 print("\n========== DIAGNÓSTICO ==========")
 
 print("Settings:", settings.SETTINGS_MODULE)
-print("Banco configurado:", settings.DATABASES)
 print("Engine:", settings.DATABASES["default"].get("ENGINE"))
 
 db = connections["default"]

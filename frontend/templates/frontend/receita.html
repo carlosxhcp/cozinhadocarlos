@@ -1,4 +1,3 @@
-
 {% extends 'frontend/base.html' %}
 {% load static %}
 
@@ -10,117 +9,158 @@
 
 {% block content %}
 
-<!-- CABEÇALHO DA RECEITA -->
-<section class="recipe-header">
+<div class="rp-progress" id="rpProgress" aria-hidden="true"></div>
+
+<!-- HERO -->
+<section class="rp-hero">
+    <div class="rp-hero-bg" aria-hidden="true">
+        <span class="rp-blob rp-blob-1"></span>
+        <span class="rp-blob rp-blob-2"></span>
+        <span class="rp-blob rp-blob-3"></span>
+    </div>
+
     <div class="container">
 
-        <div class="recipe-breadcrumb">
+        <nav class="rp-breadcrumb" aria-label="Navegação">
             <a href="{% url 'home' %}">Início</a>
             <i class="bi bi-chevron-right"></i>
             <span>{{ receita.categoria.nome }}</span>
-        </div>
+            <i class="bi bi-chevron-right"></i>
+            <span class="rp-breadcrumb-current">{{ receita.nome }}</span>
+        </nav>
 
-        <div class="recipe-title">
-            <span class="recipe-category">
-                {{ receita.categoria.nome }}
-            </span>
+        <div class="rp-hero-grid">
 
-            <h1>{{ receita.nome }}</h1>
+            <div class="rp-hero-text">
+                <span class="rp-pill">
+                    <i class="bi bi-bookmark-star"></i>
+                    {{ receita.categoria.nome }}
+                </span>
 
-            <p>{{ receita.descricao }}</p>
-        </div>
+                <h1>{{ receita.nome }}</h1>
 
-        <div class="recipe-details">
+                {% if receita.descricao %}
+                    <p class="rp-lead">{{ receita.descricao }}</p>
+                {% endif %}
 
-            <div class="recipe-detail-item">
-                <i class="bi bi-clock"></i>
-                <div>
-                    <span>Tempo de preparo</span>
-                    <strong>{{ receita.tempo_preparo }} minutos</strong>
+                <div class="rp-stats">
+                    <div class="rp-stat">
+                        <i class="bi bi-clock"></i>
+                        <div>
+                            <span>Preparo</span>
+                            <strong>{{ receita.tempo_preparo }} min</strong>
+                        </div>
+                    </div>
+
+                    <div class="rp-stat">
+                        <i class="bi bi-people"></i>
+                        <div>
+                            <span>Rendimento</span>
+                            <strong>{{ receita.rendimento }} porções</strong>
+                        </div>
+                    </div>
+
+                    <div class="rp-stat">
+                        <i class="bi bi-basket"></i>
+                        <div>
+                            <span>Ingredientes</span>
+                            <strong>{{ ingredientes|length }} itens</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rp-actions">
+                    <a href="#preparo" class="rp-btn rp-btn-primary">
+                        <i class="bi bi-arrow-down-circle"></i>
+                        Ir para o preparo
+                    </a>
+                    <button type="button" class="rp-btn rp-btn-ghost" id="rpShare">
+                        <i class="bi bi-link-45deg"></i>
+                        <span>Copiar link</span>
+                    </button>
+                    <button type="button" class="rp-btn rp-btn-icon" onclick="window.print()" aria-label="Imprimir receita">
+                        <i class="bi bi-printer"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="recipe-detail-item">
-                <i class="bi bi-people"></i>
-                <div>
-                    <span>Rendimento</span>
-                    <strong>{{ receita.rendimento }} porções</strong>
-                </div>
+            <div class="rp-hero-media">
+                {% if receita.imagem %}
+                    <img src="{{ receita.imagem.url }}" alt="{{ receita.nome }}">
+                {% else %}
+                    <div class="rp-cover-placeholder">
+                        <i class="bi bi-image"></i>
+                        <span>Imagem não disponível</span>
+                    </div>
+                {% endif %}
             </div>
 
         </div>
-
     </div>
 </section>
 
 
-<!-- IMAGEM PRINCIPAL -->
-<section class="recipe-cover">
+<!-- CONTEÚDO -->
+<section class="rp-content">
     <div class="container">
 
-        {% if receita.imagem %}
-            <img src="{{ receita.imagem.url }}"
-                 alt="{{ receita.nome }}">
-        {% else %}
-            <div class="recipe-cover-placeholder">
-                <i class="bi bi-image"></i>
-                <span>Imagem não disponível</span>
-            </div>
-        {% endif %}
-
-    </div>
-</section>
-
-
-<!-- CONTEÚDO DA RECEITA -->
-<section class="recipe-content-section">
-    <div class="container">
-
-        <div class="recipe-content-grid">
+        <div class="rp-grid">
 
             <!-- INGREDIENTES -->
-            <aside class="recipe-ingredients">
+            <aside class="rp-ingredients" id="rpIngredients" data-key="receita-{{ receita.pk }}">
 
-                <div class="recipe-section-heading">
+                <div class="rp-heading rp-heading-sm">
                     <h2>Ingredientes</h2>
                 </div>
 
-                <div class="ingredients-list">
-
-                    {% for item in ingredientes %}
-
-                        <div class="ingredient-item">
-                            <span class="ingredient-name">
-                                {{ item.ingrediente.nome }}
-                            </span>
-
-                            <strong>
-                                {{ item.quantidade }}
-                            </strong>
-                        </div>
-
-                    {% empty %}
-
-                        <p>Nenhum ingrediente cadastrado.</p>
-
-                    {% endfor %}
-
+                {% if ingredientes %}
+                <div class="rp-checked-info">
+                    <div class="rp-bar"><span id="rpBar"></span></div>
+                    <small><b id="rpCount">0</b> de {{ ingredientes|length }} separados</small>
                 </div>
+                {% endif %}
+
+                <ul class="rp-ingredient-list">
+                    {% for item in ingredientes %}
+                        <li>
+                            <label class="rp-ingredient">
+                                <input type="checkbox" class="rp-check">
+                                <span class="rp-box"><i class="bi bi-check-lg"></i></span>
+                                <span class="rp-ingredient-name">{{ item.ingrediente.nome }}</span>
+                                <strong class="rp-ingredient-qty">{{ item.quantidade }}</strong>
+                            </label>
+                        </li>
+                    {% empty %}
+                        <li class="rp-empty">Nenhum ingrediente cadastrado.</li>
+                    {% endfor %}
+                </ul>
 
             </aside>
 
+            <!-- PREPARO -->
+            <div class="rp-prep-wrap" id="preparo">
 
-            <!-- MODO DE PREPARO -->
-            <div class="recipe-preparation">
-
-                <div class="recipe-section-heading">
-                    <span>PASSO A PASSO</span>
+                <div class="rp-heading">
+                    <span class="rp-eyebrow">PASSO A PASSO</span>
                     <h2>Modo de preparo</h2>
                 </div>
 
-                <div class="preparation-text">
-    {{ modo_preparo_html|safe }}
-</div>
+                <div class="rp-prep">
+                    {{ modo_preparo_html|safe }}
+                </div>
+
+                <!-- REFERÊNCIAS -->
+                {% if receita.referencias %}
+                <div class="rp-refs">
+                    <div class="rp-refs-title">
+                        <i class="bi bi-journal-text"></i>
+                        <h3>Referências</h3>
+                    </div>
+                    <div class="rp-refs-text">
+                        {{ receita.referencias|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
 
             </div>
 
@@ -129,4 +169,66 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    // Barra de progresso de leitura
+    var progress = document.getElementById('rpProgress');
+    function onScroll() {
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Checklist de ingredientes
+    var box = document.getElementById('rpIngredients');
+    if (box) {
+        var key = 'rp-' + box.dataset.key;
+        var checks = box.querySelectorAll('.rp-check');
+        var count = document.getElementById('rpCount');
+        var bar = document.getElementById('rpBar');
+        var saved = [];
+        try { saved = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+
+        function update() {
+            var done = [];
+            checks.forEach(function (c, i) {
+                c.closest('.rp-ingredient').classList.toggle('is-done', c.checked);
+                if (c.checked) done.push(i);
+            });
+            if (count) count.textContent = done.length;
+            if (bar) bar.style.width = (checks.length ? (done.length / checks.length) * 100 : 0) + '%';
+            try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+        }
+
+        checks.forEach(function (c, i) {
+            c.checked = saved.indexOf(i) !== -1;
+            c.addEventListener('change', update);
+        });
+        update();
+    }
+
+    // Copiar link
+    var share = document.getElementById('rpShare');
+    if (share) {
+        share.addEventListener('click', function () {
+            var label = share.querySelector('span');
+            var url = window.location.href;
+            function ok() {
+                label.textContent = 'Link copiado!';
+                setTimeout(function () { label.textContent = 'Copiar link'; }, 2000);
+            }
+            if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
+                navigator.share({ title: document.title, url: url }).catch(function () {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(ok);
+            }
+        });
+    }
+})();
+</script>
 {% endblock %}
