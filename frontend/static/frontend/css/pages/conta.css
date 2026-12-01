@@ -629,49 +629,4 @@
 }
 
 
-/* ==========================================
-   LOGIN SEM ROLAGEM
-========================================== */
-
-@media (min-width: 901px) {
-    body:has(.account-page) {
-        overflow: hidden;
-    }
-
-    .account-page {
-        height: calc(100vh - 70px);
-        min-height: 0;
-        padding: 25px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
-
-    .account-container {
-        height: 100%;
-        min-height: 0;
-        max-height: 760px;
-    }
-
-    .account-visual {
-        min-height: 0;
-        height: 100%;
-        padding: 45px;
-    }
-
-    .account-form-area {
-        min-height: 0;
-        height: 100%;
-        padding: 35px 45px;
-    }
-
-    .account-back {
-        margin-bottom: 35px;
-    }
-
-    .account-form-content {
-        max-width: 390px;
-    }
-}
 
