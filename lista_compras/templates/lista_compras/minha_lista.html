@@ -59,17 +59,19 @@
 
     <section class="shopping-header">
 
-        <div>
-            <h1>Lista de compras</h1>
-            <p>Organize seus produtos e acompanhe suas compras.</p>
-        </div>
+    <div>
 
-        <div class="shopping-counter">
-            <strong id="shopping-total-count">{{ total_itens }}</strong>
-            <span>itens na lista</span>
-        </div>
+        <h1>Lista de <span>compras.</span></h1>
 
-    </section>
+        <p>Organize seus produtos e acompanhe suas compras.</p>
+    </div>
+
+    <div class="shopping-counter">
+        <strong id="shopping-total-count">{{ total_itens }}</strong>
+        <span>itens na lista</span>
+    </div>
+
+</section>
 
 
     <section class="shopping-content">
@@ -113,23 +115,39 @@
 
                 <div class="shopping-input-group">
 
-                    <label for="quantidade-valor">Quantidade</label>
+    <label for="quantidade-valor">Quantidade</label>
 
-                    <input
-                        type="number"
-                        id="quantidade-valor"
-                        placeholder="Ex.: 2"
-                        min="0.01"
-                        step="any"
-                    >
+    <div class="quantity-control">
 
-                    <input
-                        type="hidden"
-                        id="quantidade"
-                        name="quantidade"
-                    >
+        <input
+            type="number"
+            id="quantidade-valor"
+            placeholder="Ex.: 2"
+            min="0.01"
+            step="any"
+        >
 
-                </div>
+        <div class="quantity-buttons">
+
+            <button type="button" data-quantity-action="up" aria-label="Aumentar quantidade">
+                <i class="bi bi-chevron-up"></i>
+            </button>
+
+            <button type="button" data-quantity-action="down" aria-label="Diminuir quantidade">
+                <i class="bi bi-chevron-down"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <input
+        type="hidden"
+        id="quantidade"
+        name="quantidade"
+    >
+
+</div>
 
 
                 <div class="shopping-input-group">
@@ -463,6 +481,41 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    // ==========================================
+    // SELETOR PERSONALIZADO DE QUANTIDADE
+    // ==========================================
+
+    document.querySelectorAll('[data-quantity-action]').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const input = document.getElementById('quantidade-valor');
+
+            const action = button.dataset.quantityAction;
+
+            const step = Number(input.step) || 1;
+            const minimo = Number(input.min) || 0.01;
+
+            let valor = Number(input.value) || 0;
+
+            if (action === 'up') {
+                valor += step;
+            }
+
+            if (action === 'down') {
+                valor = Math.max(minimo, valor - step);
+            }
+
+            input.value = Number(valor.toFixed(4));
+
+            input.dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
+
+        });
+
+    });
 
     // ==========================================
     // ELEMENTOS

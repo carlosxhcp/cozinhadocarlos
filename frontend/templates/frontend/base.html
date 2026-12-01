@@ -57,17 +57,14 @@
                         </a>
                     </li>
 
+                    
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'lista_receitas' %}active{% endif %}"
+                        href="{% url 'lista_receitas' %}">
                             Receitas
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            Categorias
-                        </a>
-                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link shopping-nav-link {% if request.resolver_match.app_name == 'lista_compras' %}active{% endif %}"

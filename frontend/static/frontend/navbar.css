@@ -1,40 +1,32 @@
 
-/* =====================================================
-   NAVBAR
-   ===================================================== */
+
+/* ESTRUTURA PRINCIPAL */
 
 .site-header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 1000;
-
     width: 100%;
-
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-
-    transition:
-        background-color 0.25s ease,
-        border-color 0.25s ease;
+    background: #080808;
+    border-bottom: 1px solid rgba(255, 255, 255, .10);
 }
 
 .site-header .navbar {
-    min-height: 76px;
-    padding: 12px 0;
+    min-height: 70px;
+    padding: 0;
+    background: transparent;
 }
 
-.navbar-container {
+.site-header .navbar-container {
     position: relative;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-height: 70px;
 }
 
-
-/* =====================================================
-   NAVEGAÇÃO
-   ===================================================== */
+/* =========================================
+   MENU DE NAVEGAÇÃO
+========================================= */
 
 .site-header .navbar-collapse {
     flex-grow: 0;
@@ -43,214 +35,158 @@
 .site-header .navbar-nav {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 26px;
 }
 
-.site-header .nav-link {
-    display: inline-flex;
+.site-header .navbar-nav .nav-item {
+    display: flex;
     align-items: center;
+}
 
-    padding: 8px 0 !important;
-
-    color: var(--text-soft);
-    background: transparent;
-
+.site-header .navbar-nav .nav-link {
+    position: relative;
+    padding: 25px 0;
+    color: #c5c0ba;
+    font-family: 'DM Sans', sans-serif;
     font-size: 12px;
     font-weight: 500;
-
     text-decoration: none;
-
-    transition: color 0.2s ease;
+    transition: color .2s ease;
 }
 
-.site-header .nav-link:hover {
-    color: var(--text);
+/* EFEITO DOS LINKS */
+
+.site-header .navbar-nav .nav-link::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 17px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #d94b35;
+    transition: width .25s ease;
 }
 
-.site-header .nav-link.active {
-    color: var(--accent) !important;
-    background: transparent !important;
+.site-header .navbar-nav .nav-link:hover,
+.site-header .navbar-nav .nav-link.active {
+    color: #d94b35;
 }
 
-.site-header .shopping-nav-link {
-    margin-left: 0;
+.site-header .navbar-nav .nav-link:hover::after,
+.site-header .navbar-nav .nav-link.active::after {
+    width: 100%;
 }
 
-
-/* =====================================================
+/* =========================================
    MARCA CENTRALIZADA
-   ===================================================== */
+========================================= */
 
 .site-header .navbar-brand {
     position: absolute;
     left: 50%;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-
+    gap: 10px;
     margin: 0;
     padding: 0;
-
     transform: translateX(-50%);
-
-    color: var(--text);
+    color: #f5f1eb;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-
-    transition: opacity 0.2s ease;
+    transition: opacity .2s ease;
 }
 
 .site-header .navbar-brand:hover {
-    color: var(--text);
-    opacity: 0.75;
+    opacity: .8;
 }
 
-.brand-icon {
+.site-header .brand-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-
-    width: 27px;
-    height: 27px;
-
-    color: var(--accent);
+    color: #d94b35;
 }
 
-.brand-icon svg {
+.site-header .brand-icon svg {
     width: 23px;
     height: 23px;
-    stroke-width: 1.7;
+    stroke-width: 1.8;
 }
 
-.brand-name {
-    color: var(--text);
-
-    font-family: 'Playfair Display', serif;
-    font-size: 17px;
-    font-weight: 600;
-
-    letter-spacing: -0.3px;
+.site-header .brand-name {
+    color: #f5f1eb;
 }
 
-
-/* =====================================================
+/* =========================================
    ÁREA DO USUÁRIO
-   ===================================================== */
+========================================= */
 
-.navbar-user {
+.site-header .navbar-user {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 12px;
-
     margin-left: auto;
-    flex-shrink: 0;
 }
 
-
-/* =====================================================
-   BOTÃO DE TEMA
-   ===================================================== */
-
-.theme-toggle {
+.site-header .user-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-
-    padding: 0;
-
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-
-    color: var(--text);
-
-    cursor: pointer;
-
-    transition:
-        color 0.2s ease,
-        background 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.theme-toggle svg {
-    width: 18px;
-    height: 18px;
-}
-
-.theme-toggle:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-    background: var(--accent-soft);
-}
-
-
-/* =====================================================
-   BOTÃO DA CONTA
-   ===================================================== */
-
-.user-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    min-height: 36px;
-    padding: 0 15px;
-
-    background: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-
-    color: #ffffff;
-
+    gap: 9px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #d94b35;
+    background: #d94b35;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
     font-size: 11px;
     font-weight: 700;
-
     text-decoration: none;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease;
+    transition: background .2s ease, border-color .2s ease;
 }
 
-.user-button svg {
-    width: 15px;
-    height: 15px;
+.site-header .user-button:hover {
+    border-color: #ee634d;
+    background: #ee634d;
+    color: #fff;
 }
 
-.user-button:hover {
-    background: var(--accent-dark);
-    border-color: var(--accent-dark);
-    color: #ffffff;
+.site-header .user-button svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
 }
 
-
-/* =====================================================
-   BOTÃO MOBILE
-   ===================================================== */
+/* =========================================
+   BOTÃO DO MENU MOBILE
+========================================= */
 
 .site-header .navbar-toggler {
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
-
     width: 40px;
     height: 40px;
-    padding: 0;
-
-    color: var(--text);
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 0;
     background: transparent;
+    color: #f5f1eb;
+    box-shadow: none;
+}
 
-    border: 1px solid var(--border);
-    border-radius: 3px;
+.site-header .navbar-toggler:hover {
+    border-color: #d94b35;
+    color: #d94b35;
+}
 
+.site-header .navbar-toggler:focus {
+    outline: none;
     box-shadow: none;
 }
 
@@ -259,123 +195,88 @@
     height: 21px;
 }
 
-.site-header .navbar-toggler:hover {
-    background: var(--surface-alt);
-}
-
-.site-header .navbar-toggler:focus {
-    box-shadow: none;
-}
-
-
-/* =====================================================
+/* =========================================
    RESPONSIVIDADE
-   ===================================================== */
+========================================= */
 
-@media (max-width: 991.98px) {
-
-    .site-header .navbar {
-        min-height: 70px;
-    }
-
+@media (min-width: 992px) {
     .site-header .navbar-toggler {
-        display: flex;
-    }
-
-    .site-header .navbar-collapse {
-        position: absolute;
-        top: calc(100% + 12px);
-        left: 0;
-        right: 0;
-
-        width: 100%;
-        padding: 15px;
-
-        background: var(--surface);
-        border: 1px solid var(--border);
-
-        z-index: 1001;
-    }
-
-    .site-header .navbar-nav {
-        align-items: stretch;
-        gap: 5px;
-    }
-
-    .site-header .nav-link {
-        width: 100%;
-        padding: 12px 8px !important;
-        font-size: 13px;
-    }
-
-    .site-header .navbar-brand {
-        gap: 5px;
-    }
-
-    .brand-name {
-        font-size: 15px;
-    }
-
-    .brand-icon {
-        width: 23px;
-        height: 23px;
-    }
-
-    .brand-icon svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .navbar-user {
-        gap: 8px;
-    }
-
-    .theme-toggle,
-    .user-button {
-        width: 36px;
-        height: 36px;
-        min-height: 36px;
-        padding: 0;
-    }
-
-    .user-button span {
         display: none;
     }
 }
 
+@media (max-width: 991px) {
 
-/* =====================================================
-   CELULARES PEQUENOS
-   ===================================================== */
-
-@media (max-width: 380px) {
-
-    .navbar-container {
-        padding-left: 12px;
-        padding-right: 12px;
+    .site-header .navbar-container {
+        min-height: 66px;
     }
 
-    .brand-name {
-        font-size: 13px;
+    .site-header .navbar-collapse {
+        position: absolute;
+        top: 66px;
+        right: 0;
+        left: 0;
+        width: 100%;
+        padding: 15px 22px 22px;
+        border: 1px solid rgba(255, 255, 255, .10);
+        border-top: 0;
+        background: #0d0d0d;
     }
 
-    .brand-icon svg {
-        width: 18px;
-        height: 18px;
+    .site-header .navbar-nav {
+        align-items: stretch;
+        gap: 0;
+    }
+
+    .site-header .navbar-nav .nav-item {
+        display: block;
+        border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .site-header .navbar-nav .nav-item:last-child {
+        border-bottom: 0;
+    }
+
+    .site-header .navbar-nav .nav-link {
+        display: block;
+        padding: 14px 0;
+    }
+
+    .site-header .navbar-nav .nav-link::after {
+        display: none;
+    }
+
+    .site-header .navbar-brand {
+        font-size: 18px;
+    }
+
+    .site-header .user-button {
+        min-height: 37px;
+        padding: 0 12px;
+        font-size: 10px;
     }
 }
 
+@media (max-width: 420px) {
 
-/* =====================================================
-   ACESSIBILIDADE
-   ===================================================== */
+    .site-header .navbar-brand {
+        gap: 6px;
+        font-size: 16px;
+    }
 
-@media (prefers-reduced-motion: reduce) {
+    .site-header .brand-icon svg {
+        width: 19px;
+        height: 19px;
+    }
 
-    .site-header *,
-    .site-header *::before,
-    .site-header *::after {
-        animation: none !important;
-        transition: none !important;
+    .site-header .user-button {
+        width: 38px;
+        height: 38px;
+        min-height: 38px;
+        padding: 0;
+    }
+
+    .site-header .user-button span {
+        display: none;
     }
 }

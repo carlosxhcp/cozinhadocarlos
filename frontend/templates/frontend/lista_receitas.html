@@ -1,0 +1,233 @@
+
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Todas as receitas | A Cozinha{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/pages/lista_receitas.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="recipes-page">
+
+    <div class="container">
+
+        <!-- CABEÇALHO -->
+        <header class="recipes-header">
+
+
+
+            <h1>
+                Todas as <span>receitas.</span>
+            </h1>
+
+            <div class="recipes-total">
+                <span>{{ pagina.paginator.count }}</span>
+                receitas disponíveis
+            </div>
+
+        </header>
+
+        <!-- FILTROS -->
+        <form method="GET" action="{% url 'lista_receitas' %}" class="recipes-filters">
+
+            <div class="recipes-search">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ termo }}"
+                    placeholder="Buscar uma receita..."
+                    aria-label="Buscar receitas"
+                >
+            </div>
+
+            <div class="recipes-filter-group">
+
+                <select name="categoria" aria-label="Filtrar por categoria">
+                    <option value="">Todas as categorias</option>
+
+                    {% for categoria in categorias %}
+                        <option
+                            value="{{ categoria.id }}"
+                            {% if categoria_selecionada == categoria.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ categoria.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <select name="ordem" aria-label="Ordenar receitas">
+                    <option value="aleatoria" {% if ordem == 'aleatoria' %}selected{% endif %}>
+                        Ordem aleatória
+                    </option>
+
+                    <option value="recentes" {% if ordem == 'recentes' %}selected{% endif %}>
+                        Mais recentes
+                    </option>
+
+                    <option value="alfabetica" {% if ordem == 'alfabetica' %}selected{% endif %}>
+                        Ordem alfabética
+                    </option>
+                </select>
+
+                <button type="submit" class="recipes-filter-button">
+                    Filtrar
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- RESULTADOS -->
+        <div class="recipes-results-header">
+
+            <div>
+                <h2>Explore as receitas</h2>
+            </div>
+
+            {% if termo or categoria_selecionada %}
+                <a href="{% url 'lista_receitas' %}" class="recipes-clear">
+                    Limpar filtros
+                    <i class="bi bi-x"></i>
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% if receitas %}
+
+            <div class="recipes-grid">
+
+                {% for receita in receitas %}
+
+                    <a href="{% url 'detalhe_receita' receita.slug %}" class="recipe-card">
+
+                        <div class="recipe-card-image">
+
+                            {% if receita.imagem %}
+                                <img
+                                    src="{{ receita.imagem.url }}"
+                                    alt="{{ receita.nome }}"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <div class="recipe-no-image">
+                                    <i class="bi bi-image"></i>
+                                    <span>Imagem indisponível</span>
+                                </div>
+                            {% endif %}
+
+                            <span class="recipe-card-category">
+                                {{ receita.categoria.nome }}
+                            </span>
+
+                            <span class="recipe-card-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                        <div class="recipe-card-content">
+
+                            <h3>{{ receita.nome }}</h3>
+
+                            {% if receita.descricao %}
+                                <p>{{ receita.descricao|truncatechars:105 }}</p>
+                            {% endif %}
+
+                            <div class="recipe-card-footer">
+
+                                <span>
+                                    <i class="bi bi-clock"></i>
+                                    {{ receita.tempo_preparo }} min
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-people"></i>
+                                    {{ receita.rendimento }} porções
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- PAGINAÇÃO -->
+            {% if pagina.paginator.num_pages > 1 %}
+
+                <nav class="recipes-pagination" aria-label="Paginação de receitas">
+
+                    {% if pagina.has_previous %}
+                        <a
+                            class="pagination-arrow"
+                            href="?q={{ termo|urlencode }}&categoria={{ categoria_selecionada|urlencode }}&ordem={{ ordem }}&page={{ pagina.previous_page_number }}"
+                            aria-label="Página anterior"
+                        >
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                    {% else %}
+                        <span class="pagination-arrow disabled">
+                            <i class="bi bi-arrow-left"></i>
+                        </span>
+                    {% endif %}
+
+                    <span class="pagination-current">
+                        {{ pagina.number }}
+                        <small>/ {{ pagina.paginator.num_pages }}</small>
+                    </span>
+
+                    {% if pagina.has_next %}
+                        <a
+                            class="pagination-arrow"
+                            href="?q={{ termo|urlencode }}&categoria={{ categoria_selecionada|urlencode }}&ordem={{ ordem }}&page={{ pagina.next_page_number }}"
+                            aria-label="Próxima página"
+                        >
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    {% else %}
+                        <span class="pagination-arrow disabled">
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    {% endif %}
+
+                </nav>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="recipes-empty">
+
+                <i class="bi bi-search"></i>
+
+                <h2>Nenhuma receita encontrada.</h2>
+
+                <p>
+                    Não encontramos receitas com esses filtros.
+                    Experimente pesquisar por outro nome ou categoria.
+                </p>
+
+                <a href="{% url 'lista_receitas' %}">
+                    Ver todas as receitas
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

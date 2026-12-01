@@ -1,7 +1,13 @@
+
+import hashlib
+import random
+
 import nh3
+
+from django.core.paginator import Paginator
+from django.db.models import Q, Count
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
-from django.db.models import Q, Count
 from django.template.loader import render_to_string
 
 from receitas.models import Receita
@@ -18,6 +24,91 @@ def home(request):
         'ingredientes': ingredientes,
     })
 
+
+def lista_receitas(request):
+    termo = request.GET.get('q', '').strip()
+    categoria_id = request.GET.get('categoria', '').strip()
+    ordem = request.GET.get('ordem', 'aleatoria').strip()
+
+    ordens_validas = ['aleatoria', 'recentes', 'alfabetica']
+    if ordem not in ordens_validas:
+        ordem = 'aleatoria'
+
+    receitas = (
+        Receita.objects
+        .filter(status='publicada')
+        .select_related('categoria')
+    )
+
+    if termo:
+        receitas = receitas.filter(
+            Q(nome__icontains=termo) |
+            Q(descricao__icontains=termo) |
+            Q(categoria__nome__icontains=termo)
+        )
+
+    if categoria_id:
+        receitas = receitas.filter(categoria_id=categoria_id)
+
+    receitas = receitas.distinct()
+
+    if ordem == 'recentes':
+        receitas = receitas.order_by('-data_criacao')
+
+    elif ordem == 'alfabetica':
+        receitas = receitas.order_by('nome')
+
+    
+    else:
+        # Obtém os IDs das receitas disponíveis.
+        ids = list(receitas.values_list('id', flat=True))
+
+        # Identifica a combinação de busca e categoria.
+        identificador = f'{termo}|{categoria_id}'
+
+        hash_filtro = hashlib.md5(
+            identificador.encode('utf-8')
+        ).hexdigest()
+
+        chave_sessao = f'receitas_aleatorias_{hash_filtro}'
+
+        # Recupera a ordem salva na sessão.
+        ids_salvos = request.session.get(chave_sessao)
+
+        # Verifica se a lista salva é válida.
+        if (
+            not isinstance(ids_salvos, list)
+            or len(ids_salvos) != len(ids)
+            or set(ids_salvos) != set(ids)
+        ):
+            random.shuffle(ids)
+            ids_salvos = ids
+
+            request.session[chave_sessao] = ids_salvos
+
+        # Monta as receitas na ordem aleatória.
+        receitas_por_id = receitas.in_bulk(ids_salvos)
+
+        receitas = [
+            receitas_por_id[receita_id]
+            for receita_id in ids_salvos
+            if receita_id in receitas_por_id
+        ]
+
+
+    paginator = Paginator(receitas, 12)
+    pagina = paginator.get_page(request.GET.get('page'))
+
+    categorias = Categoria.objects.all().order_by('nome')
+
+    return render(request, 'frontend/lista_receitas.html', {
+        'receitas': pagina.object_list,
+        'pagina': pagina,
+        'categorias': categorias,
+        'termo': termo,
+        'categoria_selecionada': categoria_id,
+        'ordem': ordem,
+    })
 
 
 def buscar_ingredientes(request):
@@ -45,7 +136,6 @@ def buscar_ingredientes(request):
         )
 
     return JsonResponse({'ingredientes': ingredientes})
-
 
 
 def buscar_receitas(request):
