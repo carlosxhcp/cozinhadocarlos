@@ -328,7 +328,6 @@
 }
 
 #ingredient-input:focus {
-    border-color: var(--accent);
 }
 
 #ingredient-input::placeholder {
@@ -935,7 +934,6 @@
 
 button:focus-visible,
 input:focus-visible {
-    outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
