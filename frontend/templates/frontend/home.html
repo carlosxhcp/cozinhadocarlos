@@ -11,92 +11,110 @@
 {% block content %}
 
 <section class="discover" id="recipes-section">
-    <div class="container">
-        <video class="discover-background" autoplay muted loop playsinline>
-    <source src="{% static 'videos/fundo.mp4' %}" type="video/mp4">
-</video>
 
-        <div class="discover-search">
+    <div class="container">
+
+        <!-- LADO ESQUERDO -->
+        <div class="discover-content">
 
             <div class="discover-heading">
-                <h1>O que você deseja preparar?</h1>
+                <h1>
+                    O que você<br>
+                    deseja <span>preparar?</span>
+                </h1>
             </div>
 
-            <div class="search-mode">
+            <!-- PESQUISA -->
+            <div class="discover-search">
 
-                <div class="search-mode-options">
+                <div class="search-mode">
+                    
+                    <div class="search-mode-options">
 
-                    <button type="button" class="search-mode-button active" data-mode="receita">
-                        <i data-lucide="search"></i>
-                        <span>Pesquisar por receita</span>
-                    </button>
-
-                    <button type="button" class="search-mode-button" data-mode="ingrediente">
-                        <i data-lucide="carrot"></i>
-                        <span>Pesquisar por ingrediente</span>
-                    </button>
-
-                </div>
-
-                <!-- PESQUISA POR RECEITA -->
-                <div class="search-panel active" id="search-recipe-panel">
-
-                    <form class="hero-search" id="search-form" data-url="{% url 'buscar_receitas' %}">
-                        <i class="bi bi-search"></i>
-
-                        <input
-                            type="text"
-                            id="search-input"
-                            name="q"
-                            placeholder="Digite o nome de uma receita..."
-                            autocomplete="off"
-                        >
-
-                        <button type="submit">
-                            Pesquisar
-                            <i class="bi bi-arrow-right"></i>
+                        <button type="button"
+                                class="search-mode-button active"
+                                data-mode="receita">
+                            <i data-lucide="search"></i>
+                            <span>Pesquisar por receita</span>
                         </button>
-                    </form>
 
-                </div>
+                        <button type="button"
+                                class="search-mode-button"
+                                data-mode="ingrediente">
+                            <i data-lucide="carrot"></i>
+                            <span>Pesquisar por ingrediente</span>
+                        </button>
 
-                <!-- PESQUISA POR INGREDIENTE -->
-                <div class="search-panel" id="search-ingredient-panel">
+                    </div>
 
-                    <div
-                        class="ingredient-search"
-                        id="ingredient-search"
-                        data-suggestions-url="{% url 'buscar_ingredientes' %}"
-                    >
+                    <!-- PESQUISA POR RECEITA -->
+                    <div class="search-panel active" id="search-recipe-panel">
 
-                        <div class="ingredient-input-wrapper">
+                        <form class="hero-search"
+                              id="search-form"
+                              data-url="{% url 'buscar_receitas' %}">
 
-                            <i class="bi bi-search ingredient-search-icon"></i>
+                            <i class="bi bi-search"></i>
 
                             <input
                                 type="text"
-                                id="ingredient-input"
-                                placeholder="Digite o nome de um ingrediente..."
+                                id="search-input"
+                                name="q"
+                                placeholder="Qual receita você procura?"
                                 autocomplete="off"
                             >
 
-                            <div id="ingredient-suggestions" class="ingredient-suggestions" hidden></div>
-
-                        </div>
-
-                        <div id="selected-ingredients" class="selected-ingredients"></div>
-
-                        <div class="ingredient-search-actions">
-
-                            <button type="button" id="search-ingredients">
-                                <i data-lucide="search"></i>
-                                Pesquisar receitas
+                            <button type="submit">
+                                Pesquisar
+                                <i class="bi bi-arrow-right"></i>
                             </button>
 
-                            <button type="button" id="clear-ingredients">
-                                <i data-lucide="eraser"></i>
-                                Limpar seleção
-                            </button>
+                        </form>
+
+                    </div>
+
+                    <!-- PESQUISA POR INGREDIENTE -->
+                    <div class="search-panel" id="search-ingredient-panel">
+
+                        <div
+                            class="ingredient-search"
+                            id="ingredient-search"
+                            data-suggestions-url="{% url 'buscar_ingredientes' %}"
+                        >
+
+                            <div class="ingredient-input-wrapper">
+
+                                <i class="bi bi-search ingredient-search-icon"></i>
+
+                                <input
+                                    type="text"
+                                    id="ingredient-input"
+                                    placeholder="Digite um ingrediente..."
+                                    autocomplete="off"
+                                >
+
+                                <div id="ingredient-suggestions"
+                                     class="ingredient-suggestions"
+                                     hidden></div>
+
+                            </div>
+
+                            <div id="selected-ingredients"
+                                 class="selected-ingredients"></div>
+
+                            <div class="ingredient-search-actions">
+
+                                <button type="button" id="search-ingredients">
+                                    <i data-lucide="search"></i>
+                                    Pesquisar receitas
+                                </button>
+
+                                <button type="button" id="clear-ingredients">
+                                    <i data-lucide="eraser"></i>
+                                    Limpar seleção
+                                </button>
+
+                            </div>
 
                         </div>
 
@@ -108,11 +126,29 @@
 
         </div>
 
+        <!-- LADO DIREITO -->
+        <div class="discover-visual">
+
+            <video class="discover-background"
+                   autoplay
+                   muted
+                   loop
+                   playsinline>
+
+                <source src="{% static 'videos/fundo.mp4' %}"
+                        type="video/mp4">
+
+            </video>
+
+
+        </div>
+
         <!-- RESULTADOS -->
         <div class="discover-results" id="discover-results" hidden>
 
             <div class="results-heading">
                 <div>
+                    <span class="results-eyebrow">SUA BUSCA</span>
                     <h2 id="recipes-title">Resultados da pesquisa</h2>
                 </div>
             </div>
@@ -122,10 +158,10 @@
         </div>
 
     </div>
+
 </section>
 
 {% endblock %}
-
 
 {% block extra_js %}
 <script>
@@ -514,4 +550,5 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 </script>
+
 {% endblock %}

@@ -1,7 +1,8 @@
 
 /* ==========================================
    LISTA DE COMPRAS
-   DM Sans | Roxo escuro | Visual moderno
+   A COZINHA | TEMA ESCURO
+   DM Sans | Preto | Grafite | Vermelho
 ========================================== */
 
 
@@ -16,7 +17,7 @@
     width: min(1100px, 92%);
     margin: 60px auto;
 
-    color: #252536;
+    color: #f4f0e9;
     font-family: 'DM Sans', sans-serif;
 }
 
@@ -25,23 +26,6 @@
 .shopping-page *::after {
     box-sizing: border-box;
     font-family: 'DM Sans', sans-serif;
-}
-
-.shopping-page::before {
-    content: "";
-    position: fixed;
-    inset: -50%;
-
-    z-index: -1;
-    pointer-events: none;
-
-    background: linear-gradient(
-        120deg,
-        #e3e3f5,
-        #e9e1f2,
-        #dce6f3,
-        #e8e1ed
-    );
 }
 
 
@@ -61,7 +45,7 @@
 .shopping-eyebrow {
     display: inline-block;
 
-    color: #514c91;
+    color: #d94b32;
 
     font-size: 11px;
     font-weight: 800;
@@ -71,7 +55,7 @@
 .shopping-header h1 {
     margin: 10px 0;
 
-    color: #202033;
+    color: #f4f0e9;
 
     font-size: clamp(28px, 4vw, 38px);
     font-weight: 800;
@@ -81,7 +65,7 @@
 .shopping-header p {
     margin: 0;
 
-    color: #77778b;
+    color: #aaa49d;
 
     font-size: 14px;
     font-weight: 400;
@@ -103,17 +87,18 @@
 
     padding: 15px;
 
+    border: 1px solid rgba(255, 255, 255, .10);
     border-radius: 22px;
 
-    color: #fff;
+    color: #f4f0e9;
 
     background: linear-gradient(
         145deg,
-        #292744,
-        #494475
+        #202020,
+        #151515
     );
 
-    box-shadow: 0 8px 20px rgba(35, 32, 68, .18);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .25);
 }
 
 .shopping-counter strong {
@@ -125,7 +110,7 @@
 .shopping-counter span {
     margin-top: 6px;
 
-    color: rgba(255, 255, 255, .85);
+    color: #aaa49d;
 
     font-size: 11px;
     font-weight: 500;
@@ -154,12 +139,12 @@
     min-width: 0;
     padding: 30px;
 
-    border: 1px solid rgba(215, 213, 231, .9);
+    border: 1px solid rgba(255, 255, 255, .10);
     border-radius: 24px;
 
-    background: rgba(255, 255, 255, .96);
+    background: #151515;
 
-    box-shadow: 0 10px 30px rgba(35, 32, 68, .08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .20);
 }
 
 .shopping-form-card {
@@ -175,7 +160,7 @@
 .shopping-list-header h2 {
     margin: 0 0 20px;
 
-    color: #292744;
+    color: #f4f0e9;
 
     font-size: 19px;
     font-weight: 800;
@@ -206,7 +191,7 @@
 }
 
 .shopping-input-group label {
-    color: #55546f;
+    color: #aaa49d;
 
     font-size: 12px;
     font-weight: 700;
@@ -219,13 +204,13 @@
 
     padding: 0 15px;
 
-    border: 1px solid #deddea;
+    border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 13px;
 
     outline: none;
 
-    color: #303044;
-    background: #fff;
+    color: #f4f0e9;
+    background: #202020;
 
     font-size: 13px;
     font-weight: 500;
@@ -236,15 +221,20 @@
 }
 
 .shopping-input-group input::placeholder {
-    color: #aaa9b8;
+    color: #77716b;
     font-weight: 400;
+}
+
+.shopping-input-group select option {
+    color: #f4f0e9;
+    background: #202020;
 }
 
 .shopping-input-group input:focus,
 .shopping-input-group select:focus {
-    border-color: #625b9c;
+    border-color: #d94b32;
 
-    box-shadow: 0 0 0 3px rgba(98, 91, 156, .10);
+    box-shadow: 0 0 0 3px rgba(217, 75, 50, .12);
 }
 
 
@@ -265,22 +255,25 @@
     border-radius: 13px;
 
     color: #fff;
-    background: #292744;
+    background: #d94b32;
 
     font-size: 13px;
     font-weight: 700;
 
     cursor: pointer;
 
-    transition: background .2s ease;
+    transition:
+        background .2s ease,
+        transform .2s ease;
 }
 
 .shopping-add-button:hover {
-    background: #46416f;
+    background: #b93825;
+    transform: translateY(-1px);
 }
 
 .shopping-add-button:active {
-    background: #1d1b32;
+    transform: translateY(0);
 }
 
 .shopping-add-button:disabled {
@@ -307,12 +300,12 @@
 
     padding: 5px;
 
-    border: 1px solid #d8d6e5;
+    border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 13px;
 
-    background: #fff;
+    background: #151515;
 
-    box-shadow: 0 12px 25px rgba(25, 25, 50, .18);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, .4);
 }
 
 .shopping-suggestions[hidden] {
@@ -331,8 +324,8 @@
     border: none;
     border-radius: 9px;
 
-    background: #fff;
-    color: #292744;
+    background: transparent;
+    color: #f4f0e9;
 
     text-align: left;
 
@@ -342,18 +335,18 @@
 }
 
 .shopping-suggestion-item:hover {
-    background: #efedf8;
+    background: #252525;
 }
 
 .shopping-suggestion-item strong {
-    color: #292744;
+    color: #f4f0e9;
 
     font-size: 13px;
     font-weight: 700;
 }
 
 .shopping-suggestion-item span {
-    color: #77758e;
+    color: #aaa49d;
 
     font-size: 11px;
     font-weight: 500;
@@ -380,14 +373,14 @@
 .shopping-list-header p {
     margin: 0;
 
-    color: #89889a;
+    color: #77716b;
 
     font-size: 12px;
     font-weight: 400;
 }
 
 .shopping-list-header p strong {
-    color: #625b9c;
+    color: #d94b32;
     font-weight: 700;
 }
 
@@ -399,11 +392,11 @@
 .shopping-clear-button {
     padding: 9px 14px;
 
-    border: 1px solid #d8d5e8;
+    border: 1px solid rgba(217, 75, 50, .25);
     border-radius: 10px;
 
-    background: #f3f2fa;
-    color: #494475;
+    background: rgba(217, 75, 50, .10);
+    color: #e56a53;
 
     font-size: 11px;
     font-weight: 700;
@@ -416,8 +409,8 @@
 }
 
 .shopping-clear-button:hover {
-    background: #e7e5f3;
-    color: #292744;
+    background: rgba(217, 75, 50, .20);
+    color: #ff8069;
 }
 
 
@@ -433,10 +426,10 @@
     margin: 22px 0;
     padding: 0 16px;
 
-    border: 1px solid #e0deeb;
+    border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 14px;
 
-    background: #fff;
+    background: #202020;
 
     transition:
         border-color .2s ease,
@@ -444,13 +437,13 @@
 }
 
 .shopping-search:focus-within {
-    border-color: #625b9c;
+    border-color: #d94b32;
 
-    box-shadow: 0 0 0 3px rgba(98, 91, 156, .10);
+    box-shadow: 0 0 0 3px rgba(217, 75, 50, .12);
 }
 
 .shopping-search i {
-    color: #77758e;
+    color: #77716b;
 }
 
 .shopping-search input {
@@ -463,14 +456,14 @@
     outline: none;
 
     background: transparent;
-    color: #303044;
+    color: #f4f0e9;
 
     font-size: 13px;
     font-weight: 500;
 }
 
 .shopping-search input::placeholder {
-    color: #aaa9b8;
+    color: #77716b;
     font-weight: 400;
 }
 
@@ -490,7 +483,7 @@
 
     margin-bottom: 10px;
 
-    color: #494475;
+    color: #f4f0e9;
 
     font-size: 14px;
     font-weight: 800;
@@ -508,8 +501,8 @@
 
     border-radius: 9px;
 
-    background: #eeedf8;
-    color: #625b9c;
+    background: rgba(217, 75, 50, .12);
+    color: #e56a53;
 
     font-size: 11px;
     font-weight: 700;
@@ -535,10 +528,10 @@
 
     padding: 12px 14px;
 
-    border: 1px solid #e9e7f0;
+    border: 1px solid rgba(255, 255, 255, .08);
     border-radius: 15px;
 
-    background: #fff;
+    background: #202020;
 
     transition:
         background .2s ease,
@@ -546,8 +539,8 @@
 }
 
 .shopping-item:hover {
-    background: #f8f7fc;
-    border-color: #d7d4e8;
+    background: #262626;
+    border-color: rgba(255, 255, 255, .16);
 }
 
 
@@ -570,10 +563,10 @@
     width: 23px;
     height: 23px;
 
-    border: 2px solid #d3d1e1;
+    border: 2px solid #55504b;
     border-radius: 8px;
 
-    background: #fff;
+    background: #151515;
     color: #fff;
 
     font-size: 13px;
@@ -586,12 +579,12 @@
 }
 
 .shopping-check-button:hover {
-    border-color: #625b9c;
+    border-color: #d94b32;
 }
 
 .is-completed .shopping-check-button {
-    background: #494475;
-    border-color: #494475;
+    background: #d94b32;
+    border-color: #d94b32;
 }
 
 
@@ -611,17 +604,17 @@
 .shopping-item-info strong {
     overflow-wrap: anywhere;
 
-    color: #39394d;
+    color: #f4f0e9;
 
     font-size: 13px;
     font-weight: 700;
 }
 
 .shopping-item-info span {
-    color: #020202;
+    color: #aaa49d;
 
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 500;
 }
 
 
@@ -630,16 +623,17 @@
 ========================================== */
 
 .is-completed {
-    background: #f5f4f9;
+    background: #181818;
+    opacity: .75;
 }
 
 .is-completed .shopping-item-info strong {
-    color: #aaa9b6;
+    color: #77716b;
     text-decoration: line-through;
 }
 
 .is-completed .shopping-item-info span {
-    opacity: .65;
+    color: #77716b;
 }
 
 
@@ -659,7 +653,7 @@
     border-radius: 11px;
 
     background: transparent;
-    color: #9997aa;
+    color: #77716b;
 
     font-size: 14px;
 
@@ -671,8 +665,8 @@
 }
 
 .shopping-delete-button:hover {
-    background: #fff0f0;
-    color: #c0394b;
+    background: rgba(217, 75, 50, .12);
+    color: #e56a53;
 }
 
 
@@ -695,8 +689,8 @@
 
     border-radius: 23px;
 
-    background: #eeedf8;
-    color: #625b9c;
+    background: rgba(217, 75, 50, .12);
+    color: #d94b32;
 
     font-size: 32px;
 }
@@ -704,7 +698,7 @@
 .shopping-empty h3 {
     margin: 18px 0 8px;
 
-    color: #393850;
+    color: #f4f0e9;
 
     font-size: 17px;
     font-weight: 800;
@@ -713,7 +707,7 @@
 .shopping-empty p {
     margin: 0;
 
-    color: #89889a;
+    color: #77716b;
 
     font-size: 13px;
     font-weight: 400;
@@ -727,7 +721,7 @@
 .shopping-search-empty {
     padding: 30px 0;
 
-    color: #89889a;
+    color: #77716b;
 
     font-size: 13px;
     font-weight: 400;
@@ -761,7 +755,7 @@
 
 .shopping-suggestions::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: #d7d5e8;
+    background: #444;
 }
 
 
@@ -776,7 +770,7 @@
 }
 
 .shopping-price-toggle > label:first-child {
-    color: #555;
+    color: #aaa49d;
 
     font-size: 13px;
     font-weight: 600;
@@ -810,7 +804,7 @@
 
     cursor: pointer;
 
-    background: #d5d5d5;
+    background: #444;
     border-radius: 30px;
 
     transition: background .2s ease;
@@ -827,14 +821,14 @@
     left: 3px;
     top: 3px;
 
-    background: #fff;
+    background: #f4f0e9;
     border-radius: 50%;
 
     transition: transform .2s ease;
 }
 
 .shopping-switch input:checked + .shopping-switch-slider {
-    background: #111;
+    background: #d94b32;
 }
 
 .shopping-switch input:checked + .shopping-switch-slider::before {
@@ -842,7 +836,7 @@
 }
 
 .shopping-switch input:focus-visible + .shopping-switch-slider {
-    outline: 3px solid rgba(0, 0, 0, .2);
+    outline: 3px solid rgba(217, 75, 50, .25);
     outline-offset: 3px;
 }
 
@@ -858,7 +852,7 @@
 
     flex-shrink: 0;
 
-    color: #777;
+    color: #aaa49d;
     font-size: 13px;
 }
 
@@ -868,10 +862,10 @@
 
     padding: 8px 9px;
 
-    color: #111;
-    background: #fff;
+    color: #f4f0e9;
+    background: #151515;
 
-    border: 1px solid #dedede;
+    border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 7px;
 
     font-family: inherit;
@@ -881,7 +875,7 @@
 }
 
 .shopping-item-price input:focus {
-    border-color: #111;
+    border-color: #d94b32;
 }
 
 
@@ -896,7 +890,7 @@
     margin-top: 22px;
     padding-top: 20px;
 
-    border-top: 1px solid #eaeaea;
+    border-top: 1px solid rgba(255, 255, 255, .10);
 }
 
 .shopping-price-total > div {
@@ -907,14 +901,14 @@
 }
 
 .shopping-price-total span {
-    color: #777;
+    color: #aaa49d;
 
     font-size: 13px;
     font-weight: 500;
 }
 
 .shopping-price-total strong {
-    color: #111;
+    color: #f4f0e9;
 
     font-size: 25px;
     font-weight: 800;

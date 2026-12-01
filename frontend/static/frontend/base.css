@@ -1,4 +1,7 @@
-/* ESTILOS GERAIS */
+
+/* =====================================================
+   RESET GLOBAL
+   ===================================================== */
 
 * {
     margin: 0;
@@ -6,200 +9,61 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #fff;
-    color: #202124;
+    min-height: 100vh;
+    font-family: var(--font-main);
+    background: var(--bg);
+    color: var(--text);
 }
-
 
 /* =====================================================
-   CABEÇALHO
+   ELEMENTOS GLOBAIS
    ===================================================== */
 
-.site-header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.96);
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+button,
+input,
+textarea,
+select {
+    font: inherit;
 }
 
-.site-header .navbar {
-    min-height: 82px;
-    padding: 12px 0;
-}
-
-/* MARCA */
-
-.navbar-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    color: var(--text);
+a {
+    color: var(--accent);
     text-decoration: none;
-    transition: opacity 0.2s ease;
 }
 
-.navbar-brand:hover {
-    color: var(--text);
-    opacity: 0.8;
+a:hover {
+    color: var(--accent-dark);
 }
 
-.brand-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface-alt);
-    color: var(--accent);
-    font-size: 23px;
+img {
+    max-width: 100%;
 }
 
-/* Espaço reservado para a imagem da logo.
-   Quando tiver o arquivo, poderá colocar um <img> aqui. */
-
-.brand-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.brand-name {
-    color: var(--text);
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: -0.8px;
-}
-
-.brand-name > span {
-    color: var(--accent);
-}
-
-/* LINKS */
-
-.site-header .navbar-nav {
-    gap: 8px;
-}
-
-.site-header .nav-link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 42px;
-    margin: 0;
-    padding: 10px 16px !important;
-    border-radius: var(--radius-pill);
-    color: var(--text-soft);
-    font-size: 14px;
-    font-weight: 600;
-    transition:
-        color 0.2s ease,
-        background 0.2s ease;
-}
-
-.site-header .nav-link:hover {
-    color: var(--accent);
-    background: var(--accent-soft);
-}
-
-.site-header .nav-link.active {
-    color: var(--accent);
-    background: var(--accent-soft);
+::selection {
+    background: var(--accent);
+    color: #ffffff;
 }
 
 /* =====================================================
-   BOTÃO MOBILE
+   ACESSIBILIDADE
    ===================================================== */
 
-.site-header .navbar-toggler {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    box-shadow: none;
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
-
-.site-header .navbar-toggler:hover {
-    background: var(--surface-alt);
-}
-
-.site-header .navbar-toggler:focus {
-    box-shadow: var(--ring);
-}
-
-/* Mostrar somente em telas menores que 992px */
-@media (max-width: 991.98px) {
-    .site-header .navbar-toggler {
-        display: flex;
-    }
-}
-
-/* ANIMAÇÃO DO MENU */
-
-@media (min-width: 992px) {
-    .site-header .navbar-collapse {
-        justify-content: flex-end;
-    }
-}
-
-@media (max-width: 991px) {
-    .site-header .navbar {
-        min-height: 72px;
-    }
-
-    .site-header .navbar-collapse {
-        padding: 14px 0 8px;
-        animation: menuFadeIn 0.25s ease;
-    }
-
-    .site-header .navbar-nav {
-        align-items: stretch !important;
-        gap: 4px;
-    }
-
-    .site-header .nav-link {
-        width: 100%;
-        padding: 12px 14px !important;
-        border-radius: 9px;
-    }
-}
-
-@keyframes menuFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ACESSIBILIDADE */
 
 @media (prefers-reduced-motion: reduce) {
-    .site-header *,
-    .site-header *::before,
-    .site-header *::after {
-        animation: none !important;
-        transition: none !important;
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }
-
-
