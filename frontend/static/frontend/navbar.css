@@ -1,6 +1,7 @@
 
-
-/* ESTRUTURA PRINCIPAL */
+/* =========================================
+   ESTRUTURA PRINCIPAL
+========================================= */
 
 .site-header {
     position: relative;
@@ -53,8 +54,6 @@
     text-decoration: none;
     transition: color .2s ease;
 }
-
-/* EFEITO DOS LINKS */
 
 .site-header .navbar-nav .nav-link::after {
     content: "";
@@ -130,24 +129,33 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    gap: 9px;
     margin-left: auto;
 }
 
-.site-header .user-button {
+.site-header .user-button,
+.site-header .logout-button,
+.site-header .register-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
+    gap: 8px;
     min-height: 40px;
-    padding: 0 16px;
+    padding: 0 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.site-header .user-button {
     border: 1px solid #d94b35;
     background: #d94b35;
     color: #fff;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 11px;
     font-weight: 700;
-    text-decoration: none;
-    transition: background .2s ease, border-color .2s ease;
 }
 
 .site-header .user-button:hover {
@@ -156,10 +164,27 @@
     color: #fff;
 }
 
-.site-header .user-button svg {
-    width: 16px;
-    height: 16px;
-    stroke-width: 2;
+.site-header .logout-button,
+.site-header .register-button {
+    border: 1px solid #38302e;
+    background: transparent;
+    color: #c5c0ba;
+}
+
+.site-header .logout-button:hover,
+.site-header .register-button:hover {
+    border-color: #d94b35;
+    color: #d94b35;
+}
+
+.site-header .logout-form {
+    margin: 0;
+}
+
+.site-header .user-button svg,
+.site-header .logout-button svg {
+    width: 15px;
+    height: 15px;
 }
 
 /* =========================================
@@ -170,6 +195,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
     padding: 8px;
@@ -196,7 +222,7 @@
 }
 
 /* =========================================
-   RESPONSIVIDADE
+   DESKTOP
 ========================================= */
 
 @media (min-width: 992px) {
@@ -205,11 +231,17 @@
     }
 }
 
+/* =========================================
+   TABLETS E CELULARES
+========================================= */
+
 @media (max-width: 991px) {
 
     .site-header .navbar-container {
         min-height: 66px;
     }
+
+    /* Menu recolhível */
 
     .site-header .navbar-collapse {
         position: absolute;
@@ -217,13 +249,15 @@
         right: 0;
         left: 0;
         width: 100%;
-        padding: 15px 22px 22px;
+        padding: 12px 22px 18px;
         border: 1px solid rgba(255, 255, 255, .10);
         border-top: 0;
         background: #0d0d0d;
     }
 
     .site-header .navbar-nav {
+        display: flex;
+        flex-direction: column;
         align-items: stretch;
         gap: 0;
     }
@@ -239,25 +273,68 @@
 
     .site-header .navbar-nav .nav-link {
         display: block;
-        padding: 14px 0;
+        padding: 13px 0;
     }
 
     .site-header .navbar-nav .nav-link::after {
         display: none;
     }
 
+    /* Marca */
+
     .site-header .navbar-brand {
         font-size: 18px;
     }
 
-    .site-header .user-button {
-        min-height: 37px;
-        padding: 0 12px;
+    /* Área do usuário permanece na linha superior */
+
+    .site-header .navbar-user {
+        position: relative;
+        z-index: 2;
+        gap: 6px;
+        margin-left: auto;
+    }
+
+    .site-header .user-button,
+    .site-header .logout-button {
+        width: 35px;
+        height: 35px;
+        min-height: 35px;
+        padding: 0;
+        gap: 0;
+    }
+
+    .site-header .user-button span,
+    .site-header .logout-button span {
+        display: none;
+    }
+
+    .site-header .register-button {
+        min-height: 35px;
+        padding: 0 9px;
         font-size: 10px;
+    }
+
+    .site-header .user-button svg,
+    .site-header .logout-button svg {
+        width: 16px;
+        height: 16px;
     }
 }
 
+/* =========================================
+   CELULARES PEQUENOS
+========================================= */
+
 @media (max-width: 420px) {
+
+    .site-header .navbar-container {
+        min-height: 62px;
+    }
+
+    .site-header .navbar-collapse {
+        top: 62px;
+    }
 
     .site-header .navbar-brand {
         gap: 6px;
@@ -269,14 +346,25 @@
         height: 19px;
     }
 
-    .site-header .user-button {
-        width: 38px;
-        height: 38px;
-        min-height: 38px;
-        padding: 0;
+    .site-header .navbar-toggler {
+        width: 36px;
+        height: 36px;
     }
 
-    .site-header .user-button span {
-        display: none;
+    .site-header .navbar-user {
+        gap: 5px;
+    }
+
+    .site-header .user-button,
+    .site-header .logout-button {
+        width: 33px;
+        height: 33px;
+        min-height: 33px;
+    }
+
+    .site-header .register-button {
+        min-height: 33px;
+        padding: 0 7px;
+        font-size: 9px;
     }
 }

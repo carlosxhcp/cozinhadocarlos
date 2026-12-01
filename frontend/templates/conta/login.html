@@ -1,0 +1,90 @@
+
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Entrar | A Cozinha{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/pages/conta.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="account-page">
+    <div class="account-container">
+
+        <div class="account-visual">
+            <div class="account-visual-content">
+                <h1>Tudo organizado em um só lugar.</h1>
+                <p>
+                    Acesse sua conta para gerenciar suas listas de compras
+                    e manter suas informações salvas.
+                </p>
+            </div>
+        </div>
+
+        <div class="account-form-area">
+            <div class="account-form-content">
+
+                <a href="{% url 'home' %}" class="account-back">
+                    <i data-lucide="arrow-left"></i>
+                    Voltar ao início
+                </a>
+
+                <span class="account-label">SUA CONTA</span>
+                <h2>Entrar</h2>
+                <p class="account-description">
+                    Informe seu e-mail e sua senha para acessar sua conta.
+                </p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="account-message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="account-errors">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" class="account-form">
+                    {% csrf_token %}
+
+                    <div class="account-field">
+                        <label for="{{ form.username.id_for_label }}">E-mail</label>
+                        {{ form.username }}
+                        {{ form.username.errors }}
+                    </div>
+
+                    <div class="account-field">
+                        <label for="{{ form.password.id_for_label }}">Senha</label>
+                        {{ form.password }}
+                        {{ form.password.errors }}
+                    </div>
+
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <button type="submit" class="account-submit">
+                        Entrar na minha conta
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="account-switch">
+                    Ainda não tem uma conta?
+                    <a href="{% url 'conta:cadastro' %}">Criar conta</a>
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

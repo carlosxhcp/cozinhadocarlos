@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'ingredientes',
     'frontend',
     'painel',
+    'conta',
 ]
 
 
@@ -240,11 +241,9 @@ ADMIN_INDEX_TITLE = 'Gerenciamento do site'
 # AUTENTICAÇÃO
 # ==========================================================
 
-LOGIN_URL = 'painel:login'
-
-LOGIN_REDIRECT_URL = 'painel:dashboard'
-
-LOGOUT_REDIRECT_URL = 'painel:login'
+LOGIN_URL = 'conta:login'
+LOGIN_REDIRECT_URL = 'lista_compras:minha_lista'
+LOGOUT_REDIRECT_URL = 'home'
 
 
 # ==========================================================
