@@ -4,16 +4,22 @@ import random
 
 import nh3
 
+from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required, login_required
+from django.db import transaction
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
 from django.http import JsonResponse
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.template.loader import render_to_string
 
 from receitas.models import Receita
 from categorias.models import Categoria
 from ingredientes.models import Ingrediente
 
+from receitas.forms import (
+    ReceitaEnvioForm,
+)
 
 def home(request):
     categorias = Categoria.objects.all()
@@ -211,4 +217,57 @@ def detalhe_receita(request, slug):
         'receita': receita,
         'ingredientes': receita.ingredientes_utilizados.all(),
         'modo_preparo_html': modo_preparo_html,
+    })
+
+@login_required
+def enviar_receita(request):
+    receita = Receita()
+
+    if request.method == 'POST':
+        form = ReceitaEnvioForm(
+            request.POST,
+            request.FILES,
+            instance=receita
+        )
+
+        if form.is_valid():
+            receita = form.save(commit=False)
+
+            receita.autor = request.user
+            receita.status = 'pendente'
+            receita.aprovada_por = None
+            receita.data_aprovacao = None
+            receita.motivo_rejeicao = ''
+
+            receita.save()
+
+            messages.success(
+                request,
+                'Sua receita foi enviada e está aguardando aprovação!'
+            )
+
+            return redirect('minhas_receitas')
+
+    else:
+        form = ReceitaEnvioForm(instance=receita)
+
+    return render(
+        request,
+        'frontend/enviar_receita.html',
+        {'form': form}
+    )
+
+
+@login_required
+def minhas_receitas(request):
+
+    receitas = (
+        Receita.objects
+        .filter(autor=request.user)
+        .select_related('categoria')
+        .order_by('-data_criacao')
+    )
+
+    return render(request, 'frontend/minhas_receitas.html', {
+        'receitas': receitas,
     })

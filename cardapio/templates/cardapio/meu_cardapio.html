@@ -41,6 +41,7 @@
             </span>
         </div>
 
+        <!-- GERENCIAMENTO DAS SEMANAS -->
         {% include "cardapio/_gerenciar_semanas.html" %}
 
         <form id="csrf-form" hidden>
@@ -96,6 +97,7 @@
                                     <!-- TIPO DE REFEIÇÃO -->
                                     <div class="weekly-meal-heading">
                                         <span class="weekly-meal-icon">
+
                                             {% if refeicao.tipo == 'cafe_manha' %}
                                                 <i class="bi bi-sunrise"></i>
                                             {% elif refeicao.tipo == 'almoco' %}
@@ -105,6 +107,7 @@
                                             {% else %}
                                                 <i class="bi bi-moon-stars"></i>
                                             {% endif %}
+
                                         </span>
 
                                         <strong>{{ refeicao.nome }}</strong>
@@ -157,7 +160,7 @@
 
                                     </div>
 
-                                    <!-- SELETOR DE RECEITA -->
+                                    <!-- SELETOR ORIGINAL -->
                                     <select
                                         class="weekly-meal-select"
                                         data-meal-select
@@ -224,9 +227,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!menu || !csrfForm) return;
 
-    const csrfToken = csrfForm.querySelector(
+    const csrfInput = csrfForm.querySelector(
         '[name=csrfmiddlewaretoken]'
-    ).value;
+    );
+
+    if (!csrfInput) return;
+
+    const csrfToken = csrfInput.value;
 
     const saveUrl = menu.dataset.saveUrl;
     const plannedCount = document.getElementById('planned-count');
@@ -267,20 +274,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             content.hidden = !novoEstado;
 
-            icon.classList.toggle(
-                'bi-chevron-up',
-                novoEstado
-            );
+            icon.classList.toggle('bi-chevron-up', novoEstado);
+            icon.classList.toggle('bi-chevron-down', !novoEstado);
 
-            icon.classList.toggle(
-                'bi-chevron-down',
-                !novoEstado
-            );
-
-            day.classList.toggle(
-                'is-collapsed',
-                !novoEstado
-            );
+            day.classList.toggle('is-collapsed', !novoEstado);
 
         });
 
@@ -288,10 +285,204 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // ==========================================
-    // SALVAMENTO AUTOMÁTICO DAS REFEIÇÕES
+    // PESQUISA DE RECEITAS
     // ==========================================
 
     selects.forEach(function (select) {
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'recipe-search-wrapper';
+
+        const input = document.createElement('input');
+
+        input.type = 'search';
+        input.className = 'recipe-search-input';
+        input.placeholder = 'Pesquisar receita...';
+        input.autocomplete = 'off';
+        input.setAttribute('aria-label', 'Pesquisar receita');
+
+        const dropdown = document.createElement('div');
+
+        dropdown.className = 'recipe-search-dropdown';
+        dropdown.hidden = true;
+
+        const parent = select.parentNode;
+
+        parent.insertBefore(wrapper, select);
+
+        wrapper.appendChild(input);
+        wrapper.appendChild(dropdown);
+        wrapper.appendChild(select);
+
+        // O select original continua responsável pelo salvamento.
+        select.classList.add('recipe-original-select');
+        select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
+
+        // Valor inicialmente selecionado.
+        function atualizarCampo() {
+
+            const selectedOption = select.options[select.selectedIndex];
+
+            input.value = selectedOption && selectedOption.value
+                ? selectedOption.textContent.trim()
+                : '';
+
+        }
+
+        atualizarCampo();
+
+
+        // ==========================================
+        // MONTAR RESULTADOS DA PESQUISA
+        // ==========================================
+
+        function renderOptions(term = '') {
+
+            dropdown.innerHTML = '';
+
+            // Opção para remover uma receita selecionada.
+            if (select.value) {
+
+                const removeButton = document.createElement('button');
+
+                removeButton.type = 'button';
+                removeButton.className = 'recipe-search-option recipe-remove-option';
+                removeButton.innerHTML = '<i class="bi bi-x-circle"></i> Remover receita';
+
+                removeButton.addEventListener('click', function () {
+
+                    select.value = '';
+                    input.value = '';
+
+                    dropdown.hidden = true;
+
+                    select.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+
+                });
+
+                dropdown.appendChild(removeButton);
+
+            }
+
+            const options = Array.from(select.options).filter(function (option) {
+
+                if (!option.value) return false;
+
+                return option.textContent
+                    .trim()
+                    .toLowerCase()
+                    .includes(term.trim().toLowerCase());
+
+            });
+
+            if (!options.length) {
+
+                const empty = document.createElement('div');
+
+                empty.className = 'recipe-search-empty';
+                empty.textContent = 'Nenhuma receita encontrada.';
+
+                dropdown.appendChild(empty);
+
+                return;
+
+            }
+
+            options.forEach(function (option) {
+
+                const item = document.createElement('button');
+
+                item.type = 'button';
+                item.className = 'recipe-search-option';
+                item.textContent = option.textContent.trim();
+
+                if (option.value === select.value) {
+                    item.classList.add('selected');
+                }
+
+                item.addEventListener('click', function () {
+
+                    select.value = option.value;
+                    input.value = option.textContent.trim();
+
+                    dropdown.hidden = true;
+
+                    select.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+
+                });
+
+                dropdown.appendChild(item);
+
+            });
+
+        }
+
+
+        // Ao clicar, exibe todas as receitas.
+        input.addEventListener('focus', function () {
+
+            renderOptions('');
+            dropdown.hidden = false;
+
+        });
+
+
+        // Pesquisa enquanto digita.
+        input.addEventListener('input', function () {
+
+            renderOptions(input.value);
+            dropdown.hidden = false;
+
+        });
+
+
+        // Teclado.
+        input.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Escape') {
+
+                dropdown.hidden = true;
+                atualizarCampo();
+                input.blur();
+
+            }
+
+            if (event.key === 'Enter') {
+
+                const firstOption = dropdown.querySelector(
+                    '.recipe-search-option:not(.recipe-remove-option)'
+                );
+
+                if (firstOption) {
+
+                    event.preventDefault();
+                    firstOption.click();
+
+                }
+
+            }
+
+        });
+
+
+        // Fecha ao clicar fora.
+        document.addEventListener('click', function (event) {
+
+            if (!wrapper.contains(event.target)) {
+                dropdown.hidden = true;
+            }
+
+        });
+
+
+        // ==========================================
+        // SALVAMENTO AUTOMÁTICO DAS REFEIÇÕES
+        // ==========================================
 
         select.addEventListener('change', async function () {
 
@@ -301,15 +492,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const meal = select.closest('.weekly-meal');
             const preview = meal.querySelector('[data-meal-preview]');
 
+            select.disabled = true;
+            input.disabled = true;
+
+            meal.classList.add('is-saving');
+
             const formData = new FormData();
 
             formData.append('dia', select.dataset.dia);
             formData.append('tipo', select.dataset.tipo);
             formData.append('receita_id', novoValor);
             formData.append('csrfmiddlewaretoken', csrfToken);
-
-            select.disabled = true;
-            meal.classList.add('is-saving');
 
             saveStatus.innerHTML = `
                 <i class="bi bi-arrow-repeat"></i>
@@ -329,9 +522,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 const data = await response.json();
 
                 if (!response.ok || !data.sucesso) {
+
                     throw new Error(
                         data.erro || 'Não foi possível salvar a refeição.'
                     );
+
                 }
 
                 const tinhaReceita = Boolean(valorAnterior);
@@ -346,7 +541,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 plannedCount.textContent = totalPlanejado;
 
 
-                // ATUALIZAR PRÉVIA DA RECEITA
+                // ==========================================
+                // ATUALIZAR MINIATURA E NOME
+                // ==========================================
+
                 if (temReceita) {
 
                     preview.innerHTML = '';
@@ -390,6 +588,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     status.textContent = 'Receita selecionada';
 
                     info.append(name, status);
+
                     preview.appendChild(info);
 
                     meal.classList.add('has-recipe');
@@ -416,7 +615,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 }
 
+                // Atualiza o valor anterior após salvar.
                 select.dataset.previousValue = novoValor;
+
+                atualizarCampo();
 
                 saveStatus.innerHTML = `
                     <i class="bi bi-cloud-check"></i>
@@ -425,7 +627,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             } catch (error) {
 
+                // Restaura a seleção anterior.
                 select.value = valorAnterior;
+
+                atualizarCampo();
 
                 saveStatus.innerHTML = `
                     <i class="bi bi-exclamation-circle"></i>
@@ -435,7 +640,11 @@ document.addEventListener('DOMContentLoaded', function () {
             } finally {
 
                 select.disabled = false;
+                input.disabled = false;
+
                 meal.classList.remove('is-saving');
+
+                renderOptions(input.value);
 
             }
 

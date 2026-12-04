@@ -16,4 +16,16 @@ urlpatterns = [
         views.buscar_ingredientes,
         name='buscar_ingredientes'
     ),
+
+    path(
+    'enviar-receita/',
+    views.enviar_receita,
+    name='enviar_receita'
+    ),
+
+    path(
+        'minhas-receitas/',
+        views.minhas_receitas,
+        name='minhas_receitas'
+    ),
 ]
