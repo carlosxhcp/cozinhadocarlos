@@ -1,0 +1,163 @@
+
+<section class="saved-weeks">
+
+    <div class="saved-weeks-header">
+        <div>
+            <span class="weekly-menu-eyebrow">SEUS PLANEJAMENTOS</span>
+            <h2>Minhas semanas</h2>
+            <p>Crie, organize e reutilize seus cardápios.</p>
+        </div>
+
+        <form
+            method="POST"
+            action="{% url 'cardapio:criar_semana' %}"
+            class="create-week-form"
+        >
+            {% csrf_token %}
+
+            <input
+                type="text"
+                name="nome"
+                maxlength="100"
+                placeholder="Nome da nova semana"
+                aria-label="Nome da nova semana"
+            >
+
+            <button type="submit">
+                <i class="bi bi-plus-lg"></i>
+                Nova semana
+            </button>
+        </form>
+    </div>
+
+    {% if messages %}
+        <div class="week-messages">
+            {% for message in messages %}
+                <div class="week-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="saved-weeks-list">
+
+        {% for semana in semanas %}
+
+            <article class="saved-week-item {% if semana.id == semana_atual.id %}is-active{% endif %}">
+
+                <div class="saved-week-info">
+
+                    <div class="saved-week-icon">
+                        <i class="bi bi-calendar-week"></i>
+                    </div>
+
+                    <div class="saved-week-details">
+                        <div class="saved-week-title">
+                            <strong>{{ semana.nome }}</strong>
+
+                            {% if semana.id == semana_atual.id %}
+                                <span class="saved-week-active">Em uso</span>
+                            {% endif %}
+                        </div>
+
+                        <span>
+                            {{ semana.total_planejado }} refeições planejadas
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="saved-week-actions">
+
+                    {% if semana.id != semana_atual.id %}
+                        <a
+                            href="{% url 'cardapio:semana' semana.id %}"
+                            class="week-action-button"
+                        >
+                            <i class="bi bi-folder2-open"></i>
+                            Abrir
+                        </a>
+                    {% endif %}
+
+                    <form
+                        method="POST"
+                        action="{% url 'cardapio:duplicar_semana' semana.id %}"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="week-action-button"
+                            title="Criar uma cópia desta semana"
+                        >
+                            <i class="bi bi-copy"></i>
+                            Duplicar
+                        </button>
+                    </form>
+
+                    <details class="week-more-options">
+                        <summary title="Mais opções">
+                            <i class="bi bi-three-dots"></i>
+                        </summary>
+
+                        <div class="week-options-menu">
+
+                            <form
+                                method="POST"
+                                action="{% url 'cardapio:renomear_semana' semana.id %}"
+                                class="rename-week-form"
+                            >
+                                {% csrf_token %}
+
+                                <label>Renomear cardápio</label>
+
+                                <input
+                                    type="text"
+                                    name="nome"
+                                    value="{{ semana.nome }}"
+                                    maxlength="100"
+                                    required
+                                >
+
+                                <button type="submit">
+                                    Salvar nome
+                                </button>
+                            </form>
+
+                            {% if semanas|length > 1 %}
+                                <form
+                                    method="POST"
+                                    action="{% url 'cardapio:excluir_semana' semana.id %}"
+                                    onsubmit="return confirm('Tem certeza que deseja excluir este cardápio e todas as suas refeições?');"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="week-delete-button"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                        Excluir semana
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                        </div>
+                    </details>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <p class="saved-weeks-empty">
+                Você ainda não possui semanas salvas.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>

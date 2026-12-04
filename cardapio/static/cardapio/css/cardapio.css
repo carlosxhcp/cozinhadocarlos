@@ -572,3 +572,420 @@ body:has(.weekly-menu-page) {
         text-align: left;
     }
 }
+
+
+/* ==========================================
+   BOTÃO RECOLHER DIA DA SEMANA
+========================================== */
+
+.weekly-day-header {
+    gap: 14px;
+}
+
+.weekly-day-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    color: var(--menu-soft);
+    background: transparent;
+
+    border: 1px solid var(--menu-border);
+    border-radius: 50%;
+
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.weekly-day-toggle:hover {
+    color: var(--menu-accent);
+    border-color: var(--menu-accent);
+}
+
+.weekly-day-toggle i {
+    font-size: .9rem;
+    transition: transform .2s ease;
+}
+
+.weekly-day-content[hidden] {
+    display: none !important;
+}
+
+.weekly-day.is-collapsed {
+    padding-top: 18px;
+    padding-bottom: 18px;
+}
+
+.weekly-day.is-collapsed .weekly-day-header {
+    margin-bottom: 0;
+}
+
+
+/* ==========================================
+   SEMANAS SALVAS
+========================================== */
+
+.saved-weeks {
+    padding: 28px 0 35px;
+    margin-bottom: 35px;
+    border-bottom: 1px solid var(--menu-border);
+}
+
+.saved-weeks-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.saved-weeks-header h2 {
+    margin: 0;
+    color: var(--menu-text);
+    font-family: var(--menu-display);
+    font-size: 1.8rem;
+    font-weight: 500;
+}
+
+.saved-weeks-header p {
+    margin: 6px 0 0;
+    color: var(--menu-muted);
+    font-size: .78rem;
+}
+
+.create-week-form {
+    display: flex;
+    gap: 8px;
+}
+
+.create-week-form input,
+.rename-week-form input {
+    min-width: 190px;
+    height: 40px;
+    padding: 0 12px;
+
+    color: var(--menu-text);
+    background: var(--menu-surface);
+
+    border: 1px solid var(--menu-border);
+    border-radius: 0;
+    outline: none;
+
+    font-size: .75rem;
+}
+
+.create-week-form input:focus,
+.rename-week-form input:focus {
+    border-color: var(--menu-accent);
+}
+
+.create-week-form button,
+.rename-week-form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 40px;
+    padding: 0 15px;
+
+    color: white;
+    background: var(--menu-accent);
+
+    border: 1px solid var(--menu-accent);
+    cursor: pointer;
+
+    font-size: .72rem;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.create-week-form button:hover,
+.rename-week-form button:hover {
+    background: var(--menu-accent-dark, #b93825);
+}
+
+
+/* LISTA */
+
+.saved-weeks-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.saved-week-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 16px 0;
+    border-bottom: 1px solid var(--menu-border);
+}
+
+.saved-week-item:first-child {
+    border-top: 1px solid var(--menu-border);
+}
+
+.saved-week-item.is-active {
+    border-left: 2px solid var(--menu-accent);
+    padding-left: 14px;
+}
+
+.saved-week-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.saved-week-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+
+    color: var(--menu-accent);
+    background: rgba(217,75,50,.10);
+    font-size: 1.05rem;
+}
+
+.saved-week-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.saved-week-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.saved-week-title strong {
+    overflow-wrap: anywhere;
+    color: var(--menu-text);
+    font-size: .82rem;
+}
+
+.saved-week-details > span {
+    color: var(--menu-muted);
+    font-size: .68rem;
+}
+
+.saved-week-active {
+    padding: 3px 7px;
+    color: var(--menu-accent);
+    background: rgba(217,75,50,.10);
+    font-size: .6rem;
+    font-weight: 700;
+}
+
+
+/* AÇÕES */
+
+.saved-week-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.week-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 35px;
+    padding: 0 10px;
+
+    color: var(--menu-soft);
+    background: transparent;
+
+    border: 1px solid var(--menu-border);
+    text-decoration: none;
+    cursor: pointer;
+
+    font-family: var(--menu-font);
+    font-size: .68rem;
+    transition: .2s ease;
+}
+
+.week-action-button:hover {
+    color: var(--menu-accent);
+    border-color: var(--menu-accent);
+}
+
+
+/* MAIS OPÇÕES */
+
+.week-more-options {
+    position: relative;
+}
+
+.week-more-options > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+
+    color: var(--menu-soft);
+    border: 1px solid var(--menu-border);
+
+    cursor: pointer;
+    list-style: none;
+}
+
+.week-more-options > summary::-webkit-details-marker {
+    display: none;
+}
+
+.week-more-options > summary:hover {
+    color: var(--menu-accent);
+    border-color: var(--menu-accent);
+}
+
+.week-options-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    right: 0;
+
+    width: 230px;
+    padding: 14px;
+
+    background: #181818;
+    border: 1px solid var(--menu-border);
+    box-shadow: 0 12px 35px rgba(0,0,0,.35);
+}
+
+.rename-week-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.rename-week-form label {
+    color: var(--menu-soft);
+    font-size: .7rem;
+}
+
+.rename-week-form input {
+    width: 100%;
+    min-width: 0;
+}
+
+.rename-week-form button {
+    width: 100%;
+}
+
+.week-delete-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 0 0;
+
+    color: #e06a58;
+    background: transparent;
+
+    border: 0;
+    border-top: 1px solid var(--menu-border);
+    cursor: pointer;
+
+    font-size: .7rem;
+    text-align: left;
+}
+
+.week-delete-button:hover {
+    color: #ff8b78;
+}
+
+.saved-weeks-empty {
+    padding: 20px 0;
+    color: var(--menu-muted);
+    font-size: .8rem;
+}
+
+
+/* MENSAGENS */
+
+.week-messages {
+    margin-bottom: 15px;
+}
+
+.week-message {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: .75rem;
+    border-left: 2px solid var(--menu-accent);
+    background: var(--menu-surface);
+    color: var(--menu-soft);
+}
+
+.week-message.success {
+    border-color: #648c6a;
+}
+
+.week-message.error {
+    border-color: var(--menu-accent);
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 700px) {
+    .saved-weeks-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .create-week-form {
+        width: 100%;
+    }
+
+    .create-week-form input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .saved-week-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .saved-week-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .week-options-menu {
+        right: auto;
+        left: 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .create-week-form {
+        flex-direction: column;
+    }
+
+    .create-week-form button {
+        width: 100%;
+    }
+}
