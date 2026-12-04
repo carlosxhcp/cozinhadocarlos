@@ -10,6 +10,7 @@ urlpatterns = [
     path('conta/', include('conta.urls')),
     path('', include('frontend.urls')),
     path('lista-de-compras/', include('lista_compras.urls')),
+    path('meu-cardapio/', include('cardapio.urls')),
     
 ]
 

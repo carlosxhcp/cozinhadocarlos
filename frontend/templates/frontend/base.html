@@ -1,7 +1,7 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,8 +12,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">    
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'frontend/base.css' %}">
     <link rel="stylesheet" href="{% static 'frontend/footer.css' %}">
@@ -35,110 +38,111 @@
 
     {% block extra_css %}{% endblock %}
 </head>
+
 <body>
 
 
 
-<header class="site-header">
-    <nav class="navbar navbar-expand-lg">
-        <div class="container navbar-container">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container navbar-container">
 
-            <!-- BOTÃO MOBILE -->
-            <button
-                class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#menuPrincipal"
-                aria-controls="menuPrincipal"
-                aria-expanded="false"
-                aria-label="Abrir menu"
-            >
-                <i data-lucide="menu"></i>
-            </button>
+                <!-- BOTÃO MOBILE -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menu">
+                    <i data-lucide="menu"></i>
+                </button>
 
-            <!-- PÁGINAS À ESQUERDA -->
-            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <!-- PÁGINAS À ESQUERDA -->
+                <div class="collapse navbar-collapse" id="menuPrincipal">
 
-                <ul class="navbar-nav">
+                    <ul class="navbar-nav">
 
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                           href="{% url 'home' %}">
-                            Início
-                        </a>
-                    </li>
-
-                    
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'lista_receitas' %}active{% endif %}"
-                        href="{% url 'lista_receitas' %}">
-                            Receitas
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                                href="{% url 'home' %}">
+                                Início
+                            </a>
+                        </li>
 
 
-                    <li class="nav-item">
-                        <a class="nav-link shopping-nav-link {% if request.resolver_match.app_name == 'lista_compras' %}active{% endif %}"
-                           href="{% url 'lista_compras:minha_lista' %}">
-                            Lista de compras
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'lista_receitas' %}active{% endif %}"
+                                href="{% url 'lista_receitas' %}">
+                                Receitas
+                            </a>
+                        </li>
 
-                </ul>
+
+                        <li class="nav-item">
+                            <a class="nav-link shopping-nav-link {% if request.resolver_match.app_name == 'lista_compras' %}active{% endif %}"
+                                href="{% url 'lista_compras:minha_lista' %}">
+                                Lista de compras
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link shopping-nav-link {% if request.resolver_match.app_name == 'cardapio' %}active{% endif %}"
+                                href="{% url 'cardapio:meu_cardapio' %}">
+                                Cardápio semanal
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <!-- LOGO E NOME CENTRALIZADOS -->
+                <a class="navbar-brand" href="{% url 'home' %}">
+
+                    <span class="brand-icon">
+                        <i data-lucide="chef-hat"></i>
+                    </span>
+
+                    <span class="brand-name">
+                        A Cozinha
+                    </span>
+
+                </a>
+
+
+                <!-- USUÁRIO À DIREITA -->
+                <div class="navbar-user">
+
+                    {% if user.is_authenticated %}
+
+                    <a href="{% url 'conta:perfil' %}" class="user-button">
+                        <i data-lucide="user-round"></i>
+                        <span>Minha conta</span>
+                    </a>
+
+                    <form method="post" action="{% url 'conta:sair' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-button">
+                            <i data-lucide="log-out"></i>
+                            <span>Sair</span>
+                        </button>
+                    </form>
+
+                    {% else %}
+
+                    <a href="{% url 'conta:login' %}" class="user-button">
+                        <i data-lucide="user-round"></i>
+                        <span>Entrar</span>
+                    </a>
+
+                    <a href="{% url 'conta:cadastro' %}" class="register-button">
+                        <span>Criar conta</span>
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
 
             </div>
-
-            <!-- LOGO E NOME CENTRALIZADOS -->
-            <a class="navbar-brand" href="{% url 'home' %}">
-
-                <span class="brand-icon">
-                    <i data-lucide="chef-hat"></i>
-                </span>
-
-                <span class="brand-name">
-                    A Cozinha
-                </span>
-
-            </a>
-
-            
-<!-- USUÁRIO À DIREITA -->
-<div class="navbar-user">
-
-    {% if user.is_authenticated %}
-
-        <a href="{% url 'conta:perfil' %}" class="user-button">
-            <i data-lucide="user-round"></i>
-            <span>Minha conta</span>
-        </a>
-
-        <form method="post" action="{% url 'conta:sair' %}" class="logout-form">
-            {% csrf_token %}
-            <button type="submit" class="logout-button">
-                <i data-lucide="log-out"></i>
-                <span>Sair</span>
-            </button>
-        </form>
-
-    {% else %}
-
-        <a href="{% url 'conta:login' %}" class="user-button">
-            <i data-lucide="user-round"></i>
-            <span>Entrar</span>
-        </a>
-
-        <a href="{% url 'conta:cadastro' %}" class="register-button">
-            <span>Criar conta</span>
-        </a>
-
-    {% endif %}
-
-</div>
-
-
-        </div>
-    </nav>
-</header>
+        </nav>
+    </header>
 
 
 
@@ -148,38 +152,39 @@
         {% block content %}{% endblock %}
     </main>
 
-    
-<footer class="site-footer">
-    <div class="container footer-content">
 
-        <a href="{% url 'home' %}" class="footer-brand">
-            A Cozinha
-        </a>
+    <footer class="site-footer">
+        <div class="container footer-content">
 
-        <span class="footer-copy">
-            © {% now "Y" %} | Todos os direitos reservados.
-        </span>
+            <a href="{% url 'home' %}" class="footer-brand">
+                A Cozinha
+            </a>
 
-        <div class="footer-social">
-            <a href="#" target="_blank" aria-label="YouTube">
-                <i class="bi bi-youtube"></i>
-            </a>
-            <a href="#" target="_blank" aria-label="Instagram">
-                <i class="bi bi-instagram"></i>
-            </a>
-            <a href="#" target="_blank" aria-label="TikTok">
-                <i class="bi bi-tiktok"></i>
-            </a>
+            <span class="footer-copy">
+                © {% now "Y" %} | Todos os direitos reservados.
+            </span>
+
+            <div class="footer-social">
+                <a href="#" target="_blank" aria-label="YouTube">
+                    <i class="bi bi-youtube"></i>
+                </a>
+                <a href="#" target="_blank" aria-label="Instagram">
+                    <i class="bi bi-instagram"></i>
+                </a>
+                <a href="#" target="_blank" aria-label="TikTok">
+                    <i class="bi bi-tiktok"></i>
+                </a>
+            </div>
+
         </div>
-
-    </div>
-</footer>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     {% block extra_js %}{% endblock %}
-<script>
-    lucide.createIcons();
-</script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
+
 </html>

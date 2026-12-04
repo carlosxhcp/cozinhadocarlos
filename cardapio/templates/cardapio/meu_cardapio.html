@@ -1,0 +1,310 @@
+
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Meu Cardápio | A Cozinha{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'cardapio/css/cardapio.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="weekly-menu-page">
+
+    <section class="weekly-menu-header">
+        <div class="weekly-menu-heading">
+            <span class="weekly-menu-eyebrow">ORGANIZAÇÃO SEMANAL</span>
+            <h1>Meu <span>cardápio.</span></h1>
+            <p>Planeje suas refeições e organize sua semana usando as receitas da sua cozinha.</p>
+        </div>
+
+        <div class="weekly-menu-counter">
+            <strong id="planned-count">{{ total_planejado }}</strong>
+            <span>refeições planejadas</span>
+        </div>
+    </section>
+
+    <section class="weekly-menu-content">
+
+        <div class="weekly-menu-intro">
+            <div>
+                <h2>Planejamento da semana</h2>
+                <p>Escolha uma receita para cada refeição.</p>
+            </div>
+
+            <span class="weekly-menu-info">
+                <i class="bi bi-calendar-week"></i>
+                Segunda a domingo
+            </span>
+        </div>
+
+        <form id="csrf-form" hidden>
+            {% csrf_token %}
+        </form>
+
+        <div
+            class="weekly-menu-days"
+            id="weekly-menu-days"
+            data-save-url="{% url 'cardapio:salvar_refeicao' %}"
+        >
+
+            {% for dia in dias_cardapio %}
+                <article class="weekly-day">
+
+                    <header class="weekly-day-header">
+                        <span class="weekly-day-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+                        <h3>{{ dia.nome }}</h3>
+
+                        <span class="weekly-day-status">
+                            {{ dia.refeicoes|length }} refeições
+                        </span>
+                    </header>
+
+                    <div class="weekly-meals-grid">
+
+                        {% for refeicao in dia.refeicoes %}
+                            <div class="weekly-meal">
+
+                                <div class="weekly-meal-heading">
+                                    <span class="weekly-meal-icon">
+                                        {% if refeicao.tipo == 'cafe_manha' %}
+                                            <i class="bi bi-sunrise"></i>
+                                        {% elif refeicao.tipo == 'almoco' %}
+                                            <i class="bi bi-sun"></i>
+                                        {% elif refeicao.tipo == 'cafe_tarde' %}
+                                            <i class="bi bi-cup-hot"></i>
+                                        {% else %}
+                                            <i class="bi bi-moon-stars"></i>
+                                        {% endif %}
+                                    </span>
+
+                                    <strong>{{ refeicao.nome }}</strong>
+                                </div>
+
+                                <div class="weekly-meal-preview" data-meal-preview>
+                                    {% if refeicao.refeicao and refeicao.refeicao.receita %}
+                                        {% if refeicao.refeicao.receita.imagem %}
+                                            <img
+                                                src="{{ refeicao.refeicao.receita.imagem.url }}"
+                                                alt="{{ refeicao.refeicao.receita.nome }}"
+                                                class="meal-thumbnail"
+                                            >
+                                        {% else %}
+                                            <div class="meal-thumbnail-placeholder">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        {% endif %}
+
+                                        <div class="meal-recipe-info">
+                                            <span class="meal-recipe-name">
+                                                {{ refeicao.refeicao.receita.nome }}
+                                            </span>
+                                            <span class="meal-recipe-status">Receita selecionada</span>
+                                        </div>
+                                    {% else %}
+                                        <div class="meal-thumbnail-placeholder">
+                                            <i class="bi bi-plus"></i>
+                                        </div>
+
+                                        <div class="meal-recipe-info">
+                                            <span class="meal-recipe-name meal-empty">
+                                                Nenhuma receita
+                                            </span>
+                                            <span class="meal-recipe-status">Adicione uma opção</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <select
+                                    class="weekly-meal-select"
+                                    data-meal-select
+                                    data-dia="{{ dia.numero }}"
+                                    data-tipo="{{ refeicao.tipo }}"
+                                    aria-label="{{ dia.nome }} - {{ refeicao.nome }}"
+                                >
+                                    <option value="">Escolher receita</option>
+
+                                    {% for receita in receitas %}
+                                        <option
+                                            value="{{ receita.id }}"
+                                            {% if refeicao.refeicao and refeicao.refeicao.receita_id == receita.id %}selected{% endif %}
+                                        >
+                                            {{ receita.nome }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                </article>
+            {% endfor %}
+
+        </div>
+
+        {% if not receitas %}
+            <div class="weekly-menu-empty">
+                <i class="bi bi-journal-plus"></i>
+                <h3>Nenhuma receita disponível</h3>
+                <p>Cadastre e publique suas receitas para começar a montar seu cardápio semanal.</p>
+            </div>
+        {% endif %}
+
+        <div class="weekly-menu-footer">
+            <span id="weekly-save-status" aria-live="polite">
+                <i class="bi bi-cloud-check"></i>
+                Suas alterações são salvas automaticamente.
+            </span>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const menu = document.getElementById('weekly-menu-days');
+    const csrfForm = document.getElementById('csrf-form');
+    const csrfToken = csrfForm.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    const saveUrl = menu.dataset.saveUrl;
+    const plannedCount = document.getElementById('planned-count');
+    const saveStatus = document.getElementById('weekly-save-status');
+    const selects = menu.querySelectorAll('[data-meal-select]');
+
+    let totalPlanejado = Number(plannedCount.textContent) || 0;
+
+    selects.forEach(function (select) {
+        select.addEventListener('change', async function () {
+            const valorAnterior = select.dataset.previousValue ?? '';
+            const novoValor = select.value;
+
+            const meal = select.closest('.weekly-meal');
+            const preview = meal.querySelector('[data-meal-preview]');
+            const formData = new FormData();
+
+            formData.append('dia', select.dataset.dia);
+            formData.append('tipo', select.dataset.tipo);
+            formData.append('receita_id', novoValor);
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            select.disabled = true;
+            meal.classList.add('is-saving');
+
+            saveStatus.innerHTML = `
+                <i class="bi bi-arrow-repeat"></i>
+                Salvando alteração...
+            `;
+
+            try {
+                const response = await fetch(saveUrl, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.sucesso) {
+                    throw new Error(data.erro || 'Não foi possível salvar a refeição.');
+                }
+
+                const tinhaReceita = Boolean(valorAnterior);
+                const temReceita = Boolean(novoValor);
+
+                if (!tinhaReceita && temReceita) {
+                    totalPlanejado++;
+                } else if (tinhaReceita && !temReceita) {
+                    totalPlanejado--;
+                }
+
+                plannedCount.textContent = totalPlanejado;
+
+                if (temReceita) {
+                    preview.innerHTML = '';
+
+                    if (data.imagem) {
+                        const img = document.createElement('img');
+                        img.src = data.imagem;
+                        img.alt = data.receita;
+                        img.className = 'meal-thumbnail';
+                        preview.appendChild(img);
+                    } else {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'meal-thumbnail-placeholder';
+                        placeholder.innerHTML = '<i class="bi bi-image"></i>';
+                        preview.appendChild(placeholder);
+                    }
+
+                    const info = document.createElement('div');
+                    info.className = 'meal-recipe-info';
+
+                    const name = document.createElement('span');
+                    name.className = 'meal-recipe-name';
+                    name.textContent = data.receita;
+
+                    const status = document.createElement('span');
+                    status.className = 'meal-recipe-status';
+                    status.textContent = 'Receita selecionada';
+
+                    info.append(name, status);
+                    preview.appendChild(info);
+
+                    meal.classList.add('has-recipe');
+                } else {
+                    preview.innerHTML = `
+                        <div class="meal-thumbnail-placeholder">
+                            <i class="bi bi-plus"></i>
+                        </div>
+                        <div class="meal-recipe-info">
+                            <span class="meal-recipe-name meal-empty">Nenhuma receita</span>
+                            <span class="meal-recipe-status">Adicione uma opção</span>
+                        </div>
+                    `;
+
+                    meal.classList.remove('has-recipe');
+                }
+
+                select.dataset.previousValue = novoValor;
+
+                saveStatus.innerHTML = `
+                    <i class="bi bi-cloud-check"></i>
+                    Cardápio atualizado com sucesso.
+                `;
+
+            } catch (error) {
+                select.value = valorAnterior;
+
+                saveStatus.innerHTML = `
+                    <i class="bi bi-exclamation-circle"></i>
+                    ${escapeHtml(error.message)}
+                `;
+            } finally {
+                select.disabled = false;
+                meal.classList.remove('is-saving');
+            }
+        });
+
+        select.dataset.previousValue = select.value;
+
+        if (select.value) {
+            select.closest('.weekly-meal').classList.add('has-recipe');
+        }
+    });
+
+    function escapeHtml(text) {
+        const element = document.createElement('span');
+        element.textContent = text;
+        return element.innerHTML;
+    }
+});
+</script>
+
+{% endblock %}

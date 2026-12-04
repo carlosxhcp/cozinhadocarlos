@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'frontend',
     'painel',
     'conta',
+    'cardapio',
 ]
 
 
