@@ -65,4 +65,29 @@ urlpatterns = [
 
     path('ingredientes/<int:pk>/excluir/', views.excluir_ingrediente, name='excluir_ingrediente'),
     
+
+        # Moderação de receitas enviadas
+    path(
+        'receitas/pendentes/',
+        views.receitas_pendentes,
+        name='receitas_pendentes'
+    ),
+
+    path(
+        'receitas/<int:pk>/analisar/',
+        views.analisar_receita,
+        name='analisar_receita'
+    ),
+
+    path(
+        'receitas/<int:pk>/aprovar/',
+        views.aprovar_receita,
+        name='aprovar_receita'
+    ),
+
+    path(
+        'receitas/<int:pk>/rejeitar/',
+        views.rejeitar_receita,
+        name='rejeitar_receita'
+    ),
 ]

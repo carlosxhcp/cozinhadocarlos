@@ -1,5 +1,43 @@
 
 /* =====================================================
+   IDENTIDADE VISUAL — A COZINHA
+   ===================================================== */
+
+:root {
+    color-scheme: dark;
+
+    --bg: #080808;
+    --surface: #151515;
+    --surface-alt: #202020;
+    --surface-hover: #292929;
+
+    --text: #f4f0e9;
+    --muted: #99918a;
+
+    --accent: #d94b32;
+    --accent-dark: #bd3d28;
+
+    --border: rgba(255, 255, 255, 0.09);
+
+    --font-main: 'DM Sans', sans-serif;
+    --font-title: 'Playfair Display', serif;
+
+    /* Bootstrap */
+    --bs-body-color: var(--text);
+    --bs-body-bg: var(--bg);
+    --bs-secondary-color: var(--muted);
+    --bs-secondary-bg: var(--surface);
+    --bs-tertiary-bg: var(--surface-alt);
+    --bs-border-color: var(--border);
+    --bs-link-color: var(--accent);
+    --bs-link-hover-color: var(--accent-dark);
+    --bs-heading-color: var(--text);
+    --bs-emphasis-color: var(--text);
+    --bs-card-bg: var(--surface);
+    --bs-modal-bg: var(--surface);
+}
+
+/* =====================================================
    RESET GLOBAL
    ===================================================== */
 
@@ -11,18 +49,35 @@
 
 html {
     scroll-behavior: smooth;
+    background: var(--bg);
 }
 
 body {
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
     font-family: var(--font-main);
     background: var(--bg);
     color: var(--text);
+
+    -webkit-font-smoothing: antialiased;
 }
 
-/* =====================================================
-   ELEMENTOS GLOBAIS
-   ===================================================== */
+main {
+    flex: 1;
+    width: 100%;
+    background: var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text);
+}
 
 button,
 input,
@@ -50,11 +105,126 @@ img {
 }
 
 /* =====================================================
+   BOOTSTRAP — FORMULÁRIOS
+   ===================================================== */
+
+.form-control,
+.form-select {
+    color: var(--text);
+    background-color: var(--surface);
+    border-color: var(--border);
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: var(--text);
+    background-color: var(--surface-alt);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.2rem rgba(217, 75, 50, 0.15);
+}
+
+.form-control::placeholder {
+    color: #77716b;
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-select:disabled {
+    color: var(--muted);
+    background-color: var(--surface-alt);
+}
+
+.form-select option {
+    color: var(--text);
+    background: var(--surface);
+}
+
+.form-check-input {
+    background-color: var(--surface-alt);
+    border-color: var(--border);
+}
+
+.form-check-input:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.form-check-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.2rem rgba(217, 75, 50, 0.15);
+}
+
+/* =====================================================
+   BOOTSTRAP — COMPONENTES
+   ===================================================== */
+
+.card,
+.modal-content,
+.dropdown-menu,
+.list-group-item {
+    color: var(--text);
+    background-color: var(--surface);
+    border-color: var(--border);
+}
+
+.dropdown-item {
+    color: var(--text);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    color: var(--text);
+    background-color: var(--surface-alt);
+}
+
+.dropdown-divider {
+    border-color: var(--border);
+}
+
+.table {
+    --bs-table-color: var(--text);
+    --bs-table-bg: var(--surface);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: var(--surface-alt);
+    --bs-table-hover-bg: var(--surface-hover);
+}
+
+.alert {
+    border-color: var(--border);
+}
+
+/* =====================================================
+   BOTÕES
+   ===================================================== */
+
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--accent-dark);
+    --bs-btn-hover-border-color: var(--accent-dark);
+    --bs-btn-active-bg: var(--accent-dark);
+    --bs-btn-active-border-color: var(--accent-dark);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+}
+
+/* =====================================================
    ACESSIBILIDADE
    ===================================================== */
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
@@ -65,5 +235,6 @@ input:focus-visible {
     *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

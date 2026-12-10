@@ -1,0 +1,313 @@
+
+{% extends 'frontend/base.html' %}
+
+{% block content %}
+
+<style>
+    .minhas-receitas {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 45px 20px 80px;
+        color: var(--text, #f4f0e9);
+    }
+
+    .mr-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 35px;
+    }
+
+    .mr-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        margin: 0 0 8px;
+    }
+
+    .mr-header p {
+        color: var(--muted, #77716b);
+        margin: 0;
+    }
+
+    .mr-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-radius: 8px;
+        background: #d94b32;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .mr-button:hover {
+        background: #bd3d28;
+        color: white;
+    }
+
+    .mr-list {
+        display: grid;
+        gap: 16px;
+    }
+
+    .mr-card {
+        display: flex;
+        gap: 20px;
+        padding: 20px;
+        background: var(--surface, #151515);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 12px;
+    }
+
+    .mr-image {
+        width: 150px;
+        min-width: 150px;
+        height: 125px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #202020;
+    }
+
+    .mr-image-placeholder {
+        width: 150px;
+        min-width: 150px;
+        height: 125px;
+        display: grid;
+        place-items: center;
+        background: #202020;
+        border-radius: 8px;
+        color: #77716b;
+        font-size: 30px;
+    }
+
+    .mr-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .mr-info h2 {
+        font-size: 1.2rem;
+        margin: 0 0 8px;
+    }
+
+    .mr-info h2 a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .mr-info h2 a:hover {
+        color: #d94b32;
+    }
+
+    .mr-meta {
+        color: var(--muted, #77716b);
+        font-size: .88rem;
+        margin-bottom: 12px;
+    }
+
+    .mr-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .mr-pendente {
+        color: #e8bd62;
+        background: rgba(232,189,98,.12);
+    }
+
+    .mr-publicada {
+        color: #79c99a;
+        background: rgba(121,201,154,.12);
+    }
+
+    .mr-rejeitada {
+        color: #ed8177;
+        background: rgba(237,129,119,.12);
+    }
+
+    .mr-reason {
+        padding: 12px 14px;
+        margin-top: 8px;
+        border-left: 3px solid #d94b32;
+        background: rgba(217,75,50,.08);
+        border-radius: 4px;
+        font-size: .9rem;
+    }
+
+    .mr-empty {
+        text-align: center;
+        padding: 65px 20px;
+        background: var(--surface, #151515);
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .mr-empty i {
+        font-size: 38px;
+        color: #d94b32;
+        margin-bottom: 15px;
+    }
+
+    .mr-empty h2 {
+        font-size: 1.3rem;
+        margin-bottom: 8px;
+    }
+
+    .mr-empty p {
+        color: var(--muted, #77716b);
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .mr-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .mr-card {
+            flex-direction: column;
+        }
+
+        .mr-image,
+        .mr-image-placeholder {
+            width: 100%;
+            height: 180px;
+        }
+    }
+</style>
+
+<div class="minhas-receitas">
+
+    <div class="mr-header">
+        <div>
+            <h1>Minhas receitas</h1>
+            <p>Acompanhe suas contribuições para a comunidade.</p>
+        </div>
+
+        <a href="{% url 'enviar_receita' %}" class="mr-button">
+            <i class="bi bi-plus-lg"></i>
+            Enviar receita
+        </a>
+    </div>
+
+    {% if receitas %}
+
+        <div class="mr-list">
+
+            {% for receita in receitas %}
+
+                <article class="mr-card">
+
+                    {% if receita.imagem %}
+                        <img
+                            src="{{ receita.imagem.url }}"
+                            alt="{{ receita.nome }}"
+                            class="mr-image"
+                        >
+                    {% else %}
+                        <div class="mr-image-placeholder">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="mr-info">
+
+                        <h2>
+                            {% if receita.status == 'publicada' %}
+                                <a href="{% url 'detalhe_receita' receita.slug %}">
+                                    {{ receita.nome }}
+                                </a>
+                            {% else %}
+                                {{ receita.nome }}
+                            {% endif %}
+                        </h2>
+
+                        <div class="mr-meta">
+                            {% if receita.categoria %}
+                                {{ receita.categoria.nome }} ·
+                            {% endif %}
+                            Enviada em {{ receita.data_criacao|date:"d/m/Y" }}
+                        </div>
+
+                        {% if receita.status == 'pendente' %}
+
+                            <span class="mr-status mr-pendente">
+                                <i class="bi bi-clock"></i>
+                                Aguardando aprovação
+                            </span>
+
+                            <p>
+                                Sua receita foi enviada e está aguardando
+                                análise da equipe.
+                            </p>
+
+                        {% elif receita.status == 'publicada' %}
+
+                            <span class="mr-status mr-publicada">
+                                <i class="bi bi-check-circle"></i>
+                                Publicada
+                            </span>
+
+                            <p>
+                                Sua receita foi aprovada e já está disponível
+                                para todos os visitantes.
+                            </p>
+
+                        {% elif receita.status == 'rejeitada' %}
+
+                            <span class="mr-status mr-rejeitada">
+                                <i class="bi bi-x-circle"></i>
+                                Rejeitada
+                            </span>
+
+                            {% if receita.motivo_rejeicao %}
+                                <div class="mr-reason">
+                                    <strong>Motivo da rejeição:</strong>
+                                    <p class="mb-0">{{ receita.motivo_rejeicao|linebreaksbr }}</p>
+                                </div>
+                            {% else %}
+                                <p>
+                                    Sua receita não foi aprovada.
+                                    Consulte o motivo com a equipe.
+                                </p>
+                            {% endif %}
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="mr-empty">
+            <i class="bi bi-journal-plus"></i>
+
+            <h2>Você ainda não enviou receitas</h2>
+
+            <p>
+                Compartilhe suas receitas e ajude outras pessoas
+                a descobrir novos pratos.
+            </p>
+
+            <a href="{% url 'enviar_receita' %}" class="mr-button">
+                Enviar minha primeira receita
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

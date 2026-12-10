@@ -1,4 +1,5 @@
-from django.contrib import admin
+
+from django.contrib import admin, messages
 from django.utils import timezone
 
 from .models import Receita, ReceitaIngrediente
@@ -11,23 +12,42 @@ class ReceitaIngredienteInline(admin.TabularInline):
 
 @admin.action(description='Aprovar receitas selecionadas')
 def aprovar_receitas(modeladmin, request, queryset):
+    total = 0
+
     for receita in queryset:
         receita.status = 'publicada'
         receita.aprovada_por = request.user
         receita.data_aprovacao = timezone.now()
         receita.motivo_rejeicao = ''
-
         receita.save()
+
+        total += 1
+
+    modeladmin.message_user(
+        request,
+        f'{total} receita(s) aprovada(s) e publicada(s).',
+        messages.SUCCESS
+    )
 
 
 @admin.action(description='Rejeitar receitas selecionadas')
 def rejeitar_receitas(modeladmin, request, queryset):
+    total = 0
+
     for receita in queryset:
         receita.status = 'rejeitada'
         receita.aprovada_por = None
         receita.data_aprovacao = None
-
         receita.save()
+
+        total += 1
+
+    modeladmin.message_user(
+        request,
+        f'{total} receita(s) rejeitada(s). '
+        'Abra cada receita para preencher o motivo da rejeição.',
+        messages.WARNING
+    )
 
 
 @admin.register(Receita)
@@ -53,6 +73,8 @@ class ReceitaAdmin(admin.ModelAdmin):
         'nome',
         'descricao',
         'autor__username',
+        'autor__first_name',
+        'autor__last_name',
         'autor__email',
     )
 
@@ -63,6 +85,8 @@ class ReceitaAdmin(admin.ModelAdmin):
     inlines = [ReceitaIngredienteInline]
 
     ordering = ('-data_criacao',)
+
+    list_per_page = 25
 
     actions = [
         aprovar_receitas,
@@ -82,6 +106,7 @@ class ReceitaAdmin(admin.ModelAdmin):
         }),
         ('Preparação', {
             'fields': (
+                'ingredientes_texto',
                 'modo_preparo',
                 'tempo_preparo',
                 'rendimento',

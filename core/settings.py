@@ -28,7 +28,7 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('VERCEL') != '1'
 
 # Domínios autorizados a acessar o projeto.
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.vercel.app']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.vercel.app','10.138.27.6']
 
 # Endereços autorizados a enviar formulários para o Django.
 CSRF_TRUSTED_ORIGINS = [
@@ -254,3 +254,11 @@ LOGOUT_REDIRECT_URL = 'home'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'rate-limit-receitas',
+    }
+}

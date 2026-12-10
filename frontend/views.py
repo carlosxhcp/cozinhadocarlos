@@ -4,6 +4,7 @@ import random
 
 import nh3
 
+from django_ratelimit.decorators import ratelimit
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.db import transaction
@@ -220,6 +221,9 @@ def detalhe_receita(request, slug):
     })
 
 @login_required
+@ratelimit(key='user', rate='3/h', method='POST', block=True)
+@ratelimit(key='ip', rate='5/h', method='POST', block=True)
+@ratelimit(key='user', rate='10/d', method='POST', block=True)
 def enviar_receita(request):
     receita = Receita()
 

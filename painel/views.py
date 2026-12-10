@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import user_passes_test
 from django.utils.text import slugify
 from django.db.models import Q, ProtectedError
 from django.contrib import messages
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from receitas.models import Receita
 from categorias.models import Categoria
@@ -364,3 +366,86 @@ def excluir_ingrediente(request, pk):
     return render(request, 'painel/ingredientes/excluir.html', {
         'ingrediente': ingrediente,
     })
+
+
+
+@admin_required
+def receitas_pendentes(request):
+    receitas = (
+        Receita.objects
+        .filter(status='pendente')
+        .select_related('categoria', 'autor')
+        .order_by('data_criacao')
+    )
+
+    return render(request, 'painel/receitas/pendentes.html', {
+        'receitas': receitas,
+    })
+
+
+@admin_required
+def analisar_receita(request, pk):
+    receita = get_object_or_404(
+        Receita.objects.select_related('categoria', 'autor'),
+        pk=pk,
+        status='pendente'
+    )
+
+    return render(request, 'painel/receitas/analisar.html', {
+        'receita': receita,
+    })
+
+
+@admin_required
+@require_POST
+def aprovar_receita(request, pk):
+    receita = get_object_or_404(
+        Receita,
+        pk=pk,
+        status='pendente'
+    )
+
+    receita.status = 'publicada'
+    receita.aprovada_por = request.user
+    receita.data_aprovacao = timezone.now()
+    receita.motivo_rejeicao = ''
+    receita.save()
+
+    messages.success(
+        request,
+        f'A receita "{receita.nome}" foi aprovada e publicada!'
+    )
+
+    return redirect('painel:receitas_pendentes')
+
+
+@admin_required
+@require_POST
+def rejeitar_receita(request, pk):
+    receita = get_object_or_404(
+        Receita,
+        pk=pk,
+        status='pendente'
+    )
+
+    motivo = request.POST.get('motivo_rejeicao', '').strip()
+
+    if not motivo:
+        messages.error(
+            request,
+            'Informe o motivo da rejeição.'
+        )
+        return redirect('painel:analisar_receita', pk=pk)
+
+    receita.status = 'rejeitada'
+    receita.aprovada_por = None
+    receita.data_aprovacao = None
+    receita.motivo_rejeicao = motivo
+    receita.save()
+
+    messages.success(
+        request,
+        f'A receita "{receita.nome}" foi rejeitada.'
+    )
+
+    return redirect('painel:receitas_pendentes')

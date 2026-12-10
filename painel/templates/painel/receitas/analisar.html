@@ -1,0 +1,136 @@
+
+{% extends 'painel/base.html' %}
+
+{% block title %}Analisar receita | Painel{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2>Analisar receita</h2>
+        <p>Revise as informações antes de aprovar ou rejeitar o envio.</p>
+    </div>
+
+    <a href="{% url 'painel:receitas_pendentes' %}" class="btn-secondary-custom">
+        <i class="bi bi-arrow-left"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="content-card">
+    <div class="card-heading">
+        <div>
+            <h3>{{ receita.nome }}</h3>
+            <p>
+                Enviada por {{ receita.autor.username|default:"Usuário não identificado" }}
+                em {{ receita.data_criacao|date:"d/m/Y H:i" }}
+            </p>
+        </div>
+    </div>
+
+    <div class="form-content">
+
+        {% if receita.imagem %}
+        <div class="mb-4">
+            <img src="{{ receita.imagem.url }}"
+                 alt="{{ receita.nome }}"
+                 style="width: 100%; max-width: 500px; max-height: 320px; object-fit: cover; border-radius: 14px;">
+        </div>
+        {% endif %}
+
+        <div class="form-field">
+            <strong>Descrição</strong>
+            <p>{{ receita.descricao|default:"Não informada" }}</p>
+        </div>
+
+        <div class="form-field">
+            <strong>Categoria</strong>
+            <p>{{ receita.categoria }}</p>
+        </div>
+
+        <div class="form-field">
+            <strong>Tempo de preparo</strong>
+            <p>{{ receita.tempo_preparo|default:"Não informado" }}</p>
+        </div>
+
+        <div class="form-field">
+            <strong>Rendimento</strong>
+            <p>{{ receita.rendimento|default:"Não informado" }}</p>
+        </div>
+
+        <div class="form-field">
+            <strong>Ingredientes</strong>
+            <div style="white-space: pre-line;">{{ receita.ingredientes_texto|default:"Não informado" }}</div>
+        </div>
+
+        <div class="form-field">
+            <strong>Modo de preparo</strong>
+            <div style="white-space: pre-line;">{{ receita.modo_preparo|default:"Não informado" }}</div>
+        </div>
+
+        {% if receita.video_url %}
+        <div class="form-field">
+            <strong>Vídeo</strong>
+            <p>
+                <a href="{{ receita.video_url }}" target="_blank" rel="noopener noreferrer">
+                    Abrir vídeo enviado
+                </a>
+            </p>
+        </div>
+        {% endif %}
+
+        {% if receita.referencias %}
+        <div class="form-field">
+            <strong>Referências</strong>
+            <div style="white-space: pre-line;">{{ receita.referencias }}</div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="content-card mt-4">
+    <div class="card-heading">
+        <div>
+            <h3>Decisão da análise</h3>
+            <p>Escolha se deseja publicar ou rejeitar esta receita.</p>
+        </div>
+    </div>
+
+    <div class="form-content">
+
+        <form method="post" action="{% url 'painel:aprovar_receita' receita.pk %}">
+            {% csrf_token %}
+
+            <button type="submit" class="btn-primary-custom">
+                <i class="bi bi-check-circle"></i>
+                Aprovar e publicar
+            </button>
+        </form>
+
+        <hr>
+
+        <form method="post" action="{% url 'painel:rejeitar_receita' receita.pk %}">
+            {% csrf_token %}
+
+            <div class="form-field">
+                <label for="motivo_rejeicao">Motivo da rejeição</label>
+                <textarea
+                    name="motivo_rejeicao"
+                    id="motivo_rejeicao"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Explique o motivo da rejeição..."
+                    required></textarea>
+            </div>
+
+            <button type="submit" class="btn-danger-custom">
+                <i class="bi bi-x-circle"></i>
+                Rejeitar receita
+            </button>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

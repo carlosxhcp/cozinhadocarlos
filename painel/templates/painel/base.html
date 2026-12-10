@@ -56,6 +56,12 @@
                     <span>Receitas</span>
                 </a>
 
+                <a href="{% url 'painel:receitas_pendentes' %}"
+                    class="sidebar-link {% if request.resolver_match.url_name in 'receitas_pendentes analisar_receita aprovar_receita rejeitar_receita' %}active{% endif %}">
+                    <i class="bi bi-inbox"></i>
+                    <span>Receitas pendentes</span>
+                </a>
+
                 <a href="{% url 'painel:lista_categorias' %}"
                     class="sidebar-link {% if request.resolver_match.url_name in 'lista_categorias criar_categoria editar_categoria excluir_categoria' %}active{% endif %}">
 

@@ -1,0 +1,74 @@
+
+{% extends 'painel/base.html' %}
+
+{% block title %}Receitas pendentes | Painel{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2>Receitas pendentes</h2>
+        <p>Receitas enviadas pelos usuários que aguardam sua análise.</p>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="card-heading">
+        <div>
+            <h3>Envios recebidos</h3>
+            <p>{{ receitas|length }} receita(s) aguardando aprovação.</p>
+        </div>
+    </div>
+
+    {% if receitas %}
+    <div class="table-responsive">
+        <table class="table custom-table">
+            <thead>
+                <tr>
+                    <th>Receita</th>
+                    <th>Autor</th>
+                    <th>Categoria</th>
+                    <th>Data de envio</th>
+                    <th class="text-end">Ação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for receita in receitas %}
+                <tr>
+                    <td>
+                        <strong>{{ receita.nome }}</strong>
+                    </td>
+
+                    <td>
+                        {{ receita.autor.username|default:"Usuário não identificado" }}
+                    </td>
+
+                    <td>{{ receita.categoria }}</td>
+
+                    <td>
+                        {{ receita.data_criacao|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td class="text-end">
+                        <a href="{% url 'painel:analisar_receita' receita.pk %}"
+                           class="btn-secondary-custom">
+                            <i class="bi bi-eye"></i>
+                            Analisar
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h3>Nenhuma receita pendente</h3>
+        <p>Quando um usuário enviar uma receita, ela aparecerá aqui.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
