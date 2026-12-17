@@ -9,7 +9,6 @@ from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
-from ingredientes.models import Ingrediente
 from .models import ListaCompras, ItemLista
 
 

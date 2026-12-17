@@ -1,12 +1,11 @@
 
 from django import forms
-from django.forms import inlineformset_factory
 from django.utils.text import slugify
 
 
-from receitas.models import Receita, ReceitaIngrediente
+from receitas.models import Receita
 from categorias.models import Categoria
-from ingredientes.models import Ingrediente
+
 
 
 class ReceitaForm(forms.ModelForm):
@@ -45,6 +44,7 @@ class ReceitaForm(forms.ModelForm):
             'modo_preparo',
             'tempo_preparo',
             'rendimento',
+            'ingredientes_texto',
         ]
 
         widgets = {
@@ -83,59 +83,12 @@ class ReceitaForm(forms.ModelForm):
                 'class': 'form-control',
                 'min': 1,
             }),
-        }
-
-
-class ReceitaIngredienteForm(forms.ModelForm):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        self.fields['ingrediente'].empty_label = ''
-
-        categorias_alimenticias = [
-            'Hortifruti',
-            'Carnes e aves',
-            'Peixes e frutos do mar',
-            'Laticínios e ovos',
-            'Mercearia',
-            'Padaria',
-            'Congelados',
-            'Bebidas',
-        ]
-
-        self.fields['ingrediente'].queryset = Ingrediente.objects.filter(
-            categoria__in=categorias_alimenticias
-        ).order_by('nome')
-
-    class Meta:
-        model = ReceitaIngrediente
-
-        fields = [
-            'ingrediente',
-            'quantidade',
-        ]
-
-        widgets = {
-            'ingrediente': forms.Select(attrs={
-                'class': 'form-select tom-select',
-                'data-placeholder': 'Pesquisar ingrediente...',
-            }),
-
-            'quantidade': forms.TextInput(attrs={
+            'ingredientes_texto': forms.Textarea(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ex.: 500 g, 2 unidades',
+                'rows': 8,
+                'placeholder': 'Digite um ingrediente por linha...',
             }),
         }
-
-
-ReceitaIngredienteFormSet = inlineformset_factory(
-    Receita,
-    ReceitaIngrediente,
-    form=ReceitaIngredienteForm,
-    extra=1,
-    can_delete=True,
-)
 
 
 class CategoriaForm(forms.ModelForm):
@@ -178,23 +131,5 @@ class CategoriaForm(forms.ModelForm):
             'imagem': forms.ClearableFileInput(attrs={
                 'class': 'form-control image-input',
                 'accept': 'image/*',
-            }),
-        }
-
-
-
-class IngredienteForm(forms.ModelForm):
-
-    class Meta:
-        model = Ingrediente
-
-        fields = [
-            'nome',
-        ]
-
-        widgets = {
-            'nome': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Ex.: Farinha de trigo',
             }),
         }

@@ -12,12 +12,6 @@ urlpatterns = [
     path('buscar/', views.buscar_receitas, name='buscar_receitas'),
 
     path(
-        'ingredientes/sugestoes/',
-        views.buscar_ingredientes,
-        name='buscar_ingredientes'
-    ),
-
-    path(
     'enviar-receita/',
     views.enviar_receita,
     name='enviar_receita'

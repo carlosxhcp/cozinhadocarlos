@@ -145,35 +145,3 @@ class Receita(models.Model):
         return self.nome
 
 
-class ReceitaIngrediente(models.Model):
-
-    receita = models.ForeignKey(
-        Receita,
-        on_delete=models.CASCADE,
-        related_name='ingredientes_utilizados'
-    )
-
-    ingrediente = models.ForeignKey(
-        'ingredientes.Ingrediente',
-        on_delete=models.PROTECT,
-        related_name='utilizacoes'
-    )
-
-    quantidade = models.CharField(
-        max_length=100,
-        verbose_name='Quantidade'
-    )
-
-    class Meta:
-        verbose_name = 'Ingrediente da receita'
-        verbose_name_plural = 'Ingredientes das receitas'
-
-        constraints = [
-            models.UniqueConstraint(
-                fields=['receita', 'ingrediente'],
-                name='ingrediente_unico_por_receita'
-            )
-        ]
-
-    def __str__(self):
-        return f'{self.ingrediente} - {self.quantidade}'

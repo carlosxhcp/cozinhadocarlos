@@ -1,3 +1,4 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import user_passes_test
 from django.utils.text import slugify
@@ -8,13 +9,10 @@ from django.views.decorators.http import require_POST
 
 from receitas.models import Receita
 from categorias.models import Categoria
-from ingredientes.models import Ingrediente
 
 from .forms import (
     ReceitaForm,
-    ReceitaIngredienteFormSet,
     CategoriaForm,
-    IngredienteForm,
 )
 
 
@@ -30,7 +28,6 @@ def dashboard(request):
     contexto = {
         'total_receitas': Receita.objects.count(),
         'total_categorias': Categoria.objects.count(),
-        'total_ingredientes': Ingrediente.objects.count(),
 
         'receitas_recentes': Receita.objects.select_related(
             'categoria'
@@ -42,14 +39,15 @@ def dashboard(request):
 
 @admin_required
 def lista_receitas(request):
-    busca = request.GET.get('q', '')
+    busca = request.GET.get('q', '').strip()
 
     receitas = Receita.objects.select_related('categoria').all()
 
     if busca:
         receitas = receitas.filter(
             Q(nome__icontains=busca) |
-            Q(categoria__nome__icontains=busca)
+            Q(categoria__nome__icontains=busca) |
+            Q(ingredientes_texto__icontains=busca)
         )
 
     contexto = {
@@ -60,10 +58,9 @@ def lista_receitas(request):
     return render(request, 'painel/receitas/lista.html', contexto)
 
 
-
 @admin_required
 def lista_rascunhos(request):
-    busca = request.GET.get('q', '')
+    busca = request.GET.get('q', '').strip()
 
     receitas = Receita.objects.filter(
         status='rascunho'
@@ -72,7 +69,8 @@ def lista_rascunhos(request):
     if busca:
         receitas = receitas.filter(
             Q(nome__icontains=busca) |
-            Q(categoria__nome__icontains=busca)
+            Q(categoria__nome__icontains=busca) |
+            Q(ingredientes_texto__icontains=busca)
         )
 
     return render(request, 'painel/receitas/rascunhos.html', {
@@ -81,101 +79,98 @@ def lista_rascunhos(request):
     })
 
 
-
 @admin_required
 def criar_receita(request):
-    receita = Receita()
-
     if request.method == 'POST':
         form = ReceitaForm(request.POST, request.FILES)
-        formset = ReceitaIngredienteFormSet(request.POST, instance=receita)
 
-        form_valido = form.is_valid()
-        formset_valido = formset.is_valid()
-
-        print("FORMULÁRIO VÁLIDO:", form_valido)
-        print("ERROS DO FORMULÁRIO:", form.errors)
-        print("FORMSET VÁLIDO:", formset_valido)
-        print("ERROS DOS INGREDIENTES:", formset.errors)
-        print("ERROS GERAIS DO FORMSET:", formset.non_form_errors())
-
-        if form_valido and formset_valido:
+        if form.is_valid():
             receita = form.save(commit=False)
 
-            # Define o status conforme o botão pressionado
+            # Define o status conforme o botão pressionado.
             status = request.POST.get('status', 'rascunho')
 
             if status not in ['rascunho', 'publicada']:
                 status = 'rascunho'
 
             receita.status = status
+
+            if not receita.slug:
+                receita.slug = slugify(receita.nome)
+
             receita.save()
 
-            formset.instance = receita
-            formset.save()
+            messages.success(
+                request,
+                'Receita salva com sucesso!'
+            )
 
-            messages.success(request, 'Receita salva com sucesso!')
             return redirect('painel:lista_receitas')
 
     else:
         form = ReceitaForm()
-        formset = ReceitaIngredienteFormSet(instance=receita)
 
     return render(request, 'painel/receitas/formulario.html', {
         'form': form,
-        'formset': formset,
-        'receita': receita,
+        'receita': None,
     })
+
 
 @admin_required
 def editar_receita(request, pk):
     receita = get_object_or_404(Receita, pk=pk)
 
     if request.method == 'POST':
-        form = ReceitaForm(request.POST, request.FILES, instance=receita)
-        formset = ReceitaIngredienteFormSet(
+        form = ReceitaForm(
             request.POST,
+            request.FILES,
             instance=receita
         )
 
-        if form.is_valid() and formset.is_valid():
+        if form.is_valid():
             receita = form.save(commit=False)
 
-            # Define o status conforme o botão pressionado
+            # Define o status conforme o botão pressionado.
             status = request.POST.get('status', receita.status)
 
             if status not in ['rascunho', 'publicada']:
                 status = receita.status
 
             receita.status = status
+
+            if not receita.slug:
+                receita.slug = slugify(receita.nome)
+
             receita.save()
 
-            formset.instance = receita
-            formset.save()
+            messages.success(
+                request,
+                'Receita atualizada com sucesso!'
+            )
 
-            messages.success(request, 'Receita atualizada com sucesso!')
             return redirect('painel:lista_receitas')
 
     else:
         form = ReceitaForm(instance=receita)
-        formset = ReceitaIngredienteFormSet(instance=receita)
 
     return render(request, 'painel/receitas/formulario.html', {
         'form': form,
-        'formset': formset,
         'receita': receita,
     })
 
 
-
-
 @admin_required
 def excluir_receita(request, pk):
-
     receita = get_object_or_404(Receita, pk=pk)
 
     if request.method == 'POST':
         receita.delete()
+
+        messages.success(
+            request,
+            'Receita excluída com sucesso!'
+        )
+
         return redirect('painel:lista_receitas')
 
     return render(request, 'painel/receitas/excluir.html', {
@@ -205,7 +200,11 @@ def criar_categoria(request):
 
             categoria.save()
 
-            messages.success(request, 'Categoria cadastrada com sucesso!')
+            messages.success(
+                request,
+                'Categoria cadastrada com sucesso!'
+            )
+
             return redirect('painel:lista_categorias')
 
     else:
@@ -236,7 +235,11 @@ def editar_categoria(request, pk):
 
             categoria.save()
 
-            messages.success(request, 'Categoria atualizada com sucesso!')
+            messages.success(
+                request,
+                'Categoria atualizada com sucesso!'
+            )
+
             return redirect('painel:lista_categorias')
 
     else:
@@ -256,7 +259,11 @@ def excluir_categoria(request, pk):
     if request.method == 'POST':
         try:
             categoria.delete()
-            messages.success(request, 'Categoria excluída com sucesso!')
+
+            messages.success(
+                request,
+                'Categoria excluída com sucesso!'
+            )
 
         except ProtectedError:
             messages.error(
@@ -269,104 +276,6 @@ def excluir_categoria(request, pk):
     return render(request, 'painel/categorias/excluir.html', {
         'categoria': categoria,
     })
-
-
-@admin_required
-def lista_ingredientes(request):
-    busca = request.GET.get('q', '')
-
-    ingredientes = Ingrediente.objects.all()
-
-    if busca:
-        ingredientes = ingredientes.filter(
-            nome__icontains=busca
-        )
-
-    return render(request, 'painel/ingredientes/lista.html', {
-        'ingredientes': ingredientes,
-        'busca': busca,
-    })
-
-
-@admin_required
-def criar_ingrediente(request):
-    if request.method == 'POST':
-        form = IngredienteForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-
-            messages.success(
-                request,
-                'Ingrediente cadastrado com sucesso!'
-            )
-
-            return redirect('painel:lista_ingredientes')
-
-    else:
-        form = IngredienteForm()
-
-    return render(request, 'painel/ingredientes/formulario.html', {
-        'form': form,
-        'titulo': 'Novo ingrediente',
-    })
-
-
-@admin_required
-def editar_ingrediente(request, pk):
-    ingrediente = get_object_or_404(Ingrediente, pk=pk)
-
-    if request.method == 'POST':
-        form = IngredienteForm(
-            request.POST,
-            instance=ingrediente
-        )
-
-        if form.is_valid():
-            form.save()
-
-            messages.success(
-                request,
-                'Ingrediente atualizado com sucesso!'
-            )
-
-            return redirect('painel:lista_ingredientes')
-
-    else:
-        form = IngredienteForm(instance=ingrediente)
-
-    return render(request, 'painel/ingredientes/formulario.html', {
-        'form': form,
-        'titulo': 'Editar ingrediente',
-        'ingrediente': ingrediente,
-    })
-
-
-@admin_required
-def excluir_ingrediente(request, pk):
-    ingrediente = get_object_or_404(Ingrediente, pk=pk)
-
-    if request.method == 'POST':
-        try:
-            ingrediente.delete()
-
-            messages.success(
-                request,
-                'Ingrediente excluído com sucesso!'
-            )
-
-        except ProtectedError:
-            messages.error(
-                request,
-                'Não é possível excluir este ingrediente porque ele está vinculado a uma ou mais receitas.'
-            )
-
-        return redirect('painel:lista_ingredientes')
-
-    return render(request, 'painel/ingredientes/excluir.html', {
-        'ingrediente': ingrediente,
-    })
-
 
 
 @admin_required
@@ -435,6 +344,7 @@ def rejeitar_receita(request, pk):
             request,
             'Informe o motivo da rejeição.'
         )
+
         return redirect('painel:analisar_receita', pk=pk)
 
     receita.status = 'rejeitada'

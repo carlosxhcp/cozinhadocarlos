@@ -1,4 +1,3 @@
-
 {% extends 'frontend/base.html' %}
 {% load static %}
 
@@ -6,11 +5,13 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'frontend/css/pages/home.css' %}">
+<link rel="stylesheet" href="{% static 'frontend/css/pages/lista_receitas.css' %}">
+
 {% endblock %}
 
 {% block content %}
 
-<section class="discover" id="recipes-section">
+<section id="home" class="discover">
 
     <div class="container">
 
@@ -22,51 +23,77 @@
                     O que você<br>
                     deseja <span>preparar?</span>
                 </h1>
+                <p class="discover-lead">
+                    Busque pelo nome da receita ou digite os ingredientes que você tem em casa.
+                </p>
             </div>
 
             <!-- PESQUISA -->
             <div class="discover-search">
 
                 <div class="search-mode">
-                    
-                    <div class="search-mode-options">
+
+                    <div class="search-mode-options" role="tablist" aria-label="Tipo de pesquisa">
 
                         <button type="button"
                                 class="search-mode-button active"
+                                id="tab-receita"
+                                role="tab"
+                                aria-selected="true"
+                                aria-controls="search-recipe-panel"
                                 data-mode="receita">
-                            <i data-lucide="search"></i>
-                            <span>Pesquisar por receita</span>
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span>Por receita</span>
                         </button>
 
                         <button type="button"
                                 class="search-mode-button"
+                                id="tab-ingrediente"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="search-ingredient-panel"
+                                tabindex="-1"
                                 data-mode="ingrediente">
-                            <i data-lucide="carrot"></i>
-                            <span>Pesquisar por ingrediente</span>
+                            <i class="bi bi-basket" aria-hidden="true"></i>
+                            <span>Por ingrediente</span>
                         </button>
 
                     </div>
 
                     <!-- PESQUISA POR RECEITA -->
-                    <div class="search-panel active" id="search-recipe-panel">
+                    <div class="search-panel active"
+                         id="search-recipe-panel"
+                         role="tabpanel"
+                         aria-labelledby="tab-receita">
 
                         <form class="hero-search"
                               id="search-form"
+                              role="search"
                               data-url="{% url 'buscar_receitas' %}">
 
-                            <i class="bi bi-search"></i>
+                            <i class="bi bi-search" aria-hidden="true"></i>
 
+                            <label for="search-input" class="sr-only">Nome da receita</label>
                             <input
-                                type="text"
+                                type="search"
                                 id="search-input"
                                 name="q"
-                                placeholder="Qual receita você procura?"
+                                placeholder="Ex.: bolo de cenoura, lasanha…"
                                 autocomplete="off"
+                                enterkeyhint="search"
                             >
 
-                            <button type="submit">
-                                Pesquisar
-                                <i class="bi bi-arrow-right"></i>
+                            <button type="button"
+                                    class="icon-button"
+                                    id="search-clear"
+                                    aria-label="Limpar pesquisa"
+                                    hidden>
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+
+                            <button type="submit" class="submit-button">
+                                <span class="submit-text">Pesquisar</span>
+                                <i class="bi bi-arrow-right submit-arrow" aria-hidden="true"></i>
                             </button>
 
                         </form>
@@ -74,51 +101,54 @@
                     </div>
 
                     <!-- PESQUISA POR INGREDIENTE -->
-                    <div class="search-panel" id="search-ingredient-panel">
+                    
+<div class="search-panel"
+     id="search-ingredient-panel"
+     role="tabpanel"
+     aria-labelledby="tab-ingrediente">
 
-                        <div
-                            class="ingredient-search"
-                            id="ingredient-search"
-                            data-suggestions-url="{% url 'buscar_ingredientes' %}"
-                        >
+    <form class="hero-search"
+          id="ingredient-search"
+          data-url="{% url 'buscar_receitas' %}">
 
-                            <div class="ingredient-input-wrapper">
+        <i class="bi bi-basket" aria-hidden="true"></i>
 
-                                <i class="bi bi-search ingredient-search-icon"></i>
+        <label for="ingredient-input" class="sr-only">
+            Ingredientes
+        </label>
 
-                                <input
-                                    type="text"
-                                    id="ingredient-input"
-                                    placeholder="Digite um ingrediente..."
-                                    autocomplete="off"
-                                >
+        <input
+            type="text"
+            id="ingredient-input"
+            name="ingredientes"
+            placeholder="Ex.: frango, batata, cebola..."
+            autocomplete="off"
+            enterkeyhint="search"
+        >
 
-                                <div id="ingredient-suggestions"
-                                     class="ingredient-suggestions"
-                                     hidden></div>
+        <button type="button"
+                class="icon-button"
+                id="ingredient-clear"
+                aria-label="Limpar ingredientes"
+                hidden>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
 
-                            </div>
+        <button type="submit" class="submit-button">
+            <span class="submit-text">Pesquisar</span>
+            <i class="bi bi-arrow-right submit-arrow"
+               aria-hidden="true"></i>
+        </button>
 
-                            <div id="selected-ingredients"
-                                 class="selected-ingredients"></div>
+    </form>
 
-                            <div class="ingredient-search-actions">
+    <p class="ingredient-hint">
+        Separe os ingredientes por vírgula.
+        Ex.: arroz, frango, tomate.
+    </p>
 
-                                <button type="button" id="search-ingredients">
-                                    <i data-lucide="search"></i>
-                                    Pesquisar receitas
-                                </button>
+</div>
 
-                                <button type="button" id="clear-ingredients">
-                                    <i data-lucide="eraser"></i>
-                                    Limpar seleção
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    </div>
 
                 </div>
 
@@ -127,35 +157,249 @@
         </div>
 
         <!-- LADO DIREITO -->
-        <div class="discover-visual">
+        <div class="discover-visual" aria-hidden="true">
 
             <video class="discover-background"
+                   id="discover-video"
                    autoplay
                    muted
                    loop
-                   playsinline>
+                   playsinline
+                   preload="metadata"
+                   tabindex="-1">
 
                 <source src="{% static 'videos/fundo.mp4' %}"
                         type="video/mp4">
 
             </video>
 
-
         </div>
 
         <!-- RESULTADOS -->
-        <div class="discover-results" id="discover-results" hidden>
+        <div class="discover-results" id="discover-results" tabindex="-1" hidden>
 
             <div class="results-heading">
-                <div>
-                    <span class="results-eyebrow">SUA BUSCA</span>
-                    <h2 id="recipes-title">Resultados da pesquisa</h2>
-                </div>
+                <h2 id="recipes-title">Resultados da pesquisa</h2>
+                <span class="results-count" id="results-count"></span>
             </div>
 
-            <div id="recipes-results"></div>
+            <div id="recipes-results" aria-live="polite" aria-busy="false"></div>
 
         </div>
+
+    </div>
+
+</section>
+
+<section id="receitas" class="recipes-page">
+
+    <div class="container">
+
+        <!-- CABEÇALHO -->
+        <header class="recipes-header">
+
+
+
+            <h1>
+                Todas as <span>receitas.</span>
+            </h1>
+
+            <div class="recipes-total">
+                <span>{{ pagina.paginator.count }}</span>
+                receitas disponíveis
+            </div>
+
+        </header>
+ <!--
+
+        <form method="GET" action="{% url 'lista_receitas' %}" class="recipes-filters">
+
+            <div class="recipes-search">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ termo }}"
+                    placeholder="Buscar uma receita..."
+                    aria-label="Buscar receitas"
+                >
+            </div>
+
+            <div class="recipes-filter-group">
+
+                <select name="categoria" aria-label="Filtrar por categoria">
+                    <option value="">Todas as categorias</option>
+
+                    {% for categoria in categorias %}
+                        <option
+                            value="{{ categoria.id }}"
+                            {% if categoria_selecionada == categoria.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ categoria.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <select name="ordem" aria-label="Ordenar receitas">
+                    <option value="aleatoria" {% if ordem == 'aleatoria' %}selected{% endif %}>
+                        Ordem aleatória
+                    </option>
+
+                    <option value="recentes" {% if ordem == 'recentes' %}selected{% endif %}>
+                        Mais recentes
+                    </option>
+
+                    <option value="alfabetica" {% if ordem == 'alfabetica' %}selected{% endif %}>
+                        Ordem alfabética
+                    </option>
+                </select>
+
+                <button type="submit" class="recipes-filter-button">
+                    Filtrar
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </form>
+-->
+        <!-- RESULTADOS -->
+        <div class="recipes-results-header">
+
+
+            {% if termo or categoria_selecionada %}
+                <a href="{% url 'lista_receitas' %}" class="recipes-clear">
+                    Limpar filtros
+                    <i class="bi bi-x"></i>
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% if receitas %}
+
+            <div class="recipes-grid">
+
+                {% for receita in receitas %}
+
+                    <a href="{% url 'detalhe_receita' receita.slug %}" class="recipe-card">
+
+                        <div class="recipe-card-image">
+
+                            {% if receita.imagem %}
+                                <img
+                                    src="{{ receita.imagem.url }}"
+                                    alt="{{ receita.nome }}"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <div class="recipe-no-image">
+                                    <i class="bi bi-image"></i>
+                                    <span>Imagem indisponível</span>
+                                </div>
+                            {% endif %}
+
+                            <span class="recipe-card-category">
+                                {{ receita.categoria.nome }}
+                            </span>
+
+
+                        </div>
+
+                        <div class="recipe-card-content">
+
+                            <h3>{{ receita.nome }}</h3>
+
+                            {% if receita.descricao %}
+                                <p>{{ receita.descricao|truncatechars:105 }}</p>
+                            {% endif %}
+
+                            <div class="recipe-card-footer">
+
+                                <span>
+                                    <i class="bi bi-clock"></i>
+                                    {{ receita.tempo_preparo }} min
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-people"></i>
+                                    {{ receita.rendimento }} porções
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- PAGINAÇÃO -->
+            {% if pagina.paginator.num_pages > 1 %}
+
+                <nav class="recipes-pagination" aria-label="Paginação de receitas">
+
+                    {% if pagina.has_previous %}
+                        <a
+                            class="pagination-arrow"
+                            href="?q={{ termo|urlencode }}&categoria={{ categoria_selecionada|urlencode }}&ordem={{ ordem }}&page={{ pagina.previous_page_number }}"
+                            aria-label="Página anterior"
+                        >
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                    {% else %}
+                        <span class="pagination-arrow disabled">
+                            <i class="bi bi-arrow-left"></i>
+                        </span>
+                    {% endif %}
+
+                    <span class="pagination-current">
+                        {{ pagina.number }}
+                        <small>/ {{ pagina.paginator.num_pages }}</small>
+                    </span>
+
+                    {% if pagina.has_next %}
+                        <a
+                            class="pagination-arrow"
+                            href="?q={{ termo|urlencode }}&categoria={{ categoria_selecionada|urlencode }}&ordem={{ ordem }}&page={{ pagina.next_page_number }}"
+                            aria-label="Próxima página"
+                        >
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    {% else %}
+                        <span class="pagination-arrow disabled">
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    {% endif %}
+
+                </nav>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="recipes-empty">
+
+                <i class="bi bi-search"></i>
+
+                <h2>Nenhuma receita encontrada.</h2>
+
+                <p>
+                    Não encontramos receitas com esses filtros.
+                    Experimente pesquisar por outro nome ou categoria.
+                </p>
+
+                <a href="{% url 'lista_receitas' %}">
+                    Ver todas as receitas
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        {% endif %}
 
     </div>
 
@@ -165,176 +409,196 @@
 
 {% block extra_js %}
 <script>
+
+
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ELEMENTOS
-    const discover = document.getElementById('recipes-section');
+    const discover = document.querySelector('.discover');
     const modeButtons = document.querySelectorAll('.search-mode-button');
 
     const recipePanel = document.getElementById('search-recipe-panel');
     const ingredientPanel = document.getElementById('search-ingredient-panel');
 
-    const form = document.getElementById('search-form');
-    const input = document.getElementById('search-input');
+    const recipeForm = document.getElementById('search-form');
+    const recipeInput = document.getElementById('search-input');
+    const recipeClear = document.getElementById('search-clear');
+
+    const ingredientForm = document.getElementById('ingredient-search');
+    const ingredientInput = document.getElementById('ingredient-input');
+    const ingredientClear = document.getElementById('ingredient-clear');
 
     const results = document.getElementById('recipes-results');
     const resultsSection = document.getElementById('discover-results');
     const recipesTitle = document.getElementById('recipes-title');
+    const resultsCount = document.getElementById('results-count');
 
-    const ingredientSearch = document.getElementById('ingredient-search');
-    const ingredientInput = document.getElementById('ingredient-input');
-    const suggestions = document.getElementById('ingredient-suggestions');
-    const selectedContainer = document.getElementById('selected-ingredients');
-
-    const searchButton = document.getElementById('search-ingredients');
-    const clearButton = document.getElementById('clear-ingredients');
+    const video = document.getElementById('discover-video');
 
     if (
-        !discover || !form || !input || !ingredientSearch ||
-        !ingredientInput || !suggestions || !selectedContainer ||
-        !recipePanel || !ingredientPanel || !results ||
-        !resultsSection || !searchButton || !clearButton
+        !discover || !recipeForm || !recipeInput ||
+        !ingredientForm || !ingredientInput ||
+        !recipePanel || !ingredientPanel ||
+        !results || !resultsSection
     ) {
         return;
     }
 
+    const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+
     let currentMode = 'receita';
     let searchTimeout;
-    let suggestionTimeout;
-    let suggestionRequest = 0;
+    let searchController = null;
     let searchRequest = 0;
 
-    const selectedIngredients = new Map();
+    // VÍDEO
+    if (video && reduceMotion) {
+        video.removeAttribute('autoplay');
+        video.pause();
+    }
+
+    // ALTERNAR ABAS
+    function setMode(mode, moveFocus = false) {
+
+        currentMode = mode;
+
+        modeButtons.forEach(function (button) {
+
+            const active = button.dataset.mode === mode;
+
+            button.classList.toggle('active', active);
+            button.setAttribute(
+                'aria-selected',
+                active ? 'true' : 'false'
+            );
+
+            button.tabIndex = active ? 0 : -1;
+
+            if (active && moveFocus) {
+                button.focus();
+            }
+        });
+
+        recipePanel.classList.toggle(
+            'active',
+            mode === 'receita'
+        );
+
+        ingredientPanel.classList.toggle(
+            'active',
+            mode === 'ingrediente'
+        );
+
+        clearTimeout(searchTimeout);
+        hideResults();
+
+        if (mode === 'receita' && recipeInput.value.trim()) {
+            searchRecipes(false);
+        }
+
+        if (mode === 'ingrediente' && ingredientInput.value.trim()) {
+            searchRecipes(false);
+        }
+    }
+
+    modeButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+            setMode(button.dataset.mode);
+        });
+
+        button.addEventListener('keydown', function (event) {
+
+            if (
+                event.key !== 'ArrowRight' &&
+                event.key !== 'ArrowLeft'
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            setMode(
+                currentMode === 'receita'
+                    ? 'ingrediente'
+                    : 'receita',
+                true
+            );
+        });
+    });
 
     // ESCONDER RESULTADOS
     function hideResults() {
+
         searchRequest++;
 
+        if (searchController) {
+            searchController.abort();
+            searchController = null;
+        }
+
         results.innerHTML = '';
+        results.setAttribute('aria-busy', 'false');
+
+        resultsCount.textContent = '';
         resultsSection.hidden = true;
+
         discover.classList.remove('has-results');
     }
 
     // MOSTRAR RESULTADOS
     function showResults() {
+
         resultsSection.hidden = false;
         discover.classList.add('has-results');
     }
 
-    // ALTERNAR MODOS
-    modeButtons.forEach(function (button) {
+    // ROLAR ATÉ RESULTADOS
+    function scrollToResults() {
 
-        button.addEventListener('click', function () {
-
-            currentMode = button.dataset.mode;
-
-            modeButtons.forEach(function (item) {
-                item.classList.toggle(
-                    'active',
-                    item.dataset.mode === currentMode
-                );
-            });
-
-            recipePanel.classList.toggle(
-                'active',
-                currentMode === 'receita'
-            );
-
-            ingredientPanel.classList.toggle(
-                'active',
-                currentMode === 'ingrediente'
-            );
-
-            suggestions.hidden = true;
-
-            clearTimeout(searchTimeout);
-            hideResults();
-
-            if (recipesTitle) {
-                recipesTitle.textContent = currentMode === 'receita'
-                    ? 'Resultados da pesquisa'
-                    : 'Receitas com esses ingredientes';
-            }
-
+        resultsSection.scrollIntoView({
+            behavior: reduceMotion ? 'auto' : 'smooth',
+            block: 'start'
         });
-
-    });
-
-    // MOSTRAR INGREDIENTES SELECIONADOS
-    function renderSelectedIngredients() {
-
-        selectedContainer.innerHTML = '';
-
-        selectedIngredients.forEach(function (ingredient, id) {
-
-            const tag = document.createElement('span');
-            tag.className = 'selected-ingredient';
-
-            const name = document.createElement('span');
-            name.textContent = ingredient.nome;
-
-            const remove = document.createElement('button');
-            remove.type = 'button';
-            remove.textContent = '×';
-            remove.setAttribute(
-                'aria-label',
-                'Remover ' + ingredient.nome
-            );
-
-            remove.addEventListener('click', function () {
-
-                selectedIngredients.delete(id);
-                renderSelectedIngredients();
-
-                if (currentMode === 'ingrediente') {
-                    searchRecipes('ingrediente');
-                }
-
-            });
-
-            tag.appendChild(name);
-            tag.appendChild(remove);
-
-            selectedContainer.appendChild(tag);
-
-        });
-
     }
 
-    // ADICIONAR INGREDIENTE
-    function addIngredient(ingredient) {
+    // CARREGAMENTO
+    function showSkeleton() {
 
-        const id = String(ingredient.id);
-
-        if (selectedIngredients.has(id)) {
-            return;
-        }
-
-        selectedIngredients.set(id, ingredient);
-
-        renderSelectedIngredients();
-
-        ingredientInput.value = '';
-        suggestions.innerHTML = '';
-        suggestions.hidden = true;
-
-        suggestionRequest++;
-
-        if (currentMode === 'ingrediente') {
-            searchRecipes('ingrediente');
-        }
-
-        // Não usar focus() para evitar abrir o teclado automaticamente.
+        results.innerHTML =
+            '<div class="recipe-skeleton"></div>' +
+            '<div class="recipe-skeleton"></div>' +
+            '<div class="recipe-skeleton"></div>';
     }
 
-    // PESQUISAR RECEITAS
-    function searchRecipes(mode) {
+    // CONTAGEM
+    function updateCount() {
+
+        const total = results.querySelectorAll(
+            '.recipe-card'
+        ).length;
+
+        if (total === 0) {
+            resultsCount.textContent = '';
+        } else if (total === 1) {
+            resultsCount.textContent = '1 receita encontrada';
+        } else {
+            resultsCount.textContent =
+                total + ' receitas encontradas';
+        }
+    }
+
+    // PESQUISAR
+    function searchRecipes(shouldScroll = false) {
 
         const params = new URLSearchParams();
 
-        if (mode === 'receita') {
+        let term = '';
 
-            const term = input.value.trim();
+        if (currentMode === 'receita') {
+
+            term = recipeInput.value.trim();
 
             if (!term) {
                 hideResults();
@@ -343,70 +607,117 @@ document.addEventListener('DOMContentLoaded', function () {
 
             params.set('q', term);
 
+            recipesTitle.textContent =
+                'Resultados para "' + term + '"';
+
         } else {
 
-            if (selectedIngredients.size === 0) {
+            term = ingredientInput.value.trim();
+
+            if (!term) {
                 hideResults();
                 return;
             }
 
-            selectedIngredients.forEach(function (ingredient) {
-                params.append('ingredientes', ingredient.id);
-            });
+            params.set('ingredientes', term);
 
+            recipesTitle.textContent =
+                'Receitas com esses ingredientes';
         }
+
+        if (searchController) {
+            searchController.abort();
+        }
+
+        searchController = new AbortController();
 
         const requestNumber = ++searchRequest;
 
-        results.style.opacity = '0.45';
+        resultsCount.textContent = '';
 
-        fetch(`${form.dataset.url}?${params.toString()}`)
-            .then(function (response) {
+        if (resultsSection.hidden) {
+            showSkeleton();
+        }
 
-                if (!response.ok) {
-                    throw new Error('Erro ao pesquisar receitas.');
-                }
+        results.setAttribute('aria-busy', 'true');
 
-                return response.text();
+        showResults();
 
-            })
-            .then(function (html) {
+        if (shouldScroll) {
+            scrollToResults();
+        }
 
-                if (requestNumber !== searchRequest) {
-                    return;
-                }
+        fetch(
+            `${recipeForm.dataset.url}?${params.toString()}`,
+            {
+                signal: searchController.signal
+            }
+        )
+        .then(function (response) {
 
-                results.innerHTML = html;
-                results.style.opacity = '1';
+            if (!response.ok) {
+                throw new Error('Erro ao pesquisar receitas.');
+            }
 
-                showResults();
+            return response.text();
+        })
+        .then(function (html) {
 
-            })
-            .catch(function (error) {
+            if (requestNumber !== searchRequest) {
+                return;
+            }
 
-                if (requestNumber !== searchRequest) {
-                    return;
-                }
+            results.innerHTML = html;
+            results.setAttribute('aria-busy', 'false');
 
-                console.error(error);
+            updateCount();
+        })
+        .catch(function (error) {
 
-                results.style.opacity = '1';
-                results.innerHTML = `
-                    <div class="search-error">
-                        <i class="bi bi-exclamation-circle"></i>
-                        <p>Não foi possível carregar as receitas.</p>
-                        <span>Tente novamente em instantes.</span>
+            if (
+                error.name === 'AbortError' ||
+                requestNumber !== searchRequest
+            ) {
+                return;
+            }
+
+            console.error(error);
+
+            results.setAttribute('aria-busy', 'false');
+
+            results.innerHTML = `
+                <div class="search-error" role="alert">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <p>Não foi possível carregar as receitas.</p>
+                    <span>Verifique sua conexão e tente novamente.</span>
+                    <div>
+                        <button type="button" id="retry-search">
+                            Tentar novamente
+                        </button>
                     </div>
-                `;
+                </div>
+            `;
 
-                showResults();
+            const retry = document.getElementById('retry-search');
 
-            });
-
+            if (retry) {
+                retry.addEventListener('click', function () {
+                    searchRecipes(false);
+                });
+            }
+        });
     }
 
-    // PESQUISA DINÂMICA POR RECEITA
-    input.addEventListener('input', function () {
+    // LIMPAR CAMPOS
+    function updateClearButtons() {
+
+        recipeClear.hidden = !recipeInput.value;
+        ingredientClear.hidden = !ingredientInput.value;
+    }
+
+    recipeInput.addEventListener('input', function () {
+
+        updateClearButtons();
 
         if (currentMode !== 'receita') {
             return;
@@ -415,140 +726,106 @@ document.addEventListener('DOMContentLoaded', function () {
         clearTimeout(searchTimeout);
 
         searchTimeout = setTimeout(function () {
-            searchRecipes('receita');
+            searchRecipes(false);
         }, 400);
-
     });
 
-    // BUSCAR SUGESTÕES DE INGREDIENTES
-    function searchIngredientSuggestions() {
-
-        const term = ingredientInput.value.trim();
-
-        if (term.length < 2) {
-
-            suggestionRequest++;
-            suggestions.innerHTML = '';
-            suggestions.hidden = true;
-
-            return;
-        }
-
-        const requestNumber = ++suggestionRequest;
-        const url = ingredientSearch.dataset.suggestionsUrl;
-
-        fetch(`${url}?q=${encodeURIComponent(term)}`)
-            .then(function (response) {
-
-                if (!response.ok) {
-                    throw new Error('Erro ao buscar ingredientes.');
-                }
-
-                return response.json();
-
-            })
-            .then(function (data) {
-
-                if (requestNumber !== suggestionRequest) {
-                    return;
-                }
-
-                suggestions.innerHTML = '';
-
-                const available = data.ingredientes.filter(function (ingredient) {
-                    return !selectedIngredients.has(String(ingredient.id));
-                });
-
-                if (available.length === 0) {
-
-                    const empty = document.createElement('div');
-                    empty.className = 'suggestion-empty';
-                    empty.textContent = 'Nenhum ingrediente encontrado.';
-
-                    suggestions.appendChild(empty);
-
-                } else {
-
-                    available.forEach(function (ingredient) {
-
-                        const option = document.createElement('button');
-                        option.type = 'button';
-                        option.className = 'ingredient-suggestion';
-                        option.textContent = ingredient.nome;
-
-                        option.addEventListener('click', function () {
-                            addIngredient(ingredient);
-                        });
-
-                        suggestions.appendChild(option);
-
-                    });
-
-                }
-
-                suggestions.hidden = false;
-
-            })
-            .catch(function (error) {
-                console.error(error);
-            });
-
-    }
-
-    // PESQUISA DINÂMICA DE SUGESTÕES
     ingredientInput.addEventListener('input', function () {
 
-        clearTimeout(suggestionTimeout);
-
-        suggestionTimeout = setTimeout(function () {
-            searchIngredientSuggestions();
-        }, 250);
-
+        updateClearButtons();
     });
 
-    // BOTÃO PESQUISAR INGREDIENTES
-    searchButton.addEventListener('click', function () {
-        searchRecipes('ingrediente');
-    });
+    recipeClear.addEventListener('click', function () {
 
-    // LIMPAR INGREDIENTES
-    clearButton.addEventListener('click', function () {
+        recipeInput.value = '';
 
-        selectedIngredients.clear();
-
-        renderSelectedIngredients();
-
-        ingredientInput.value = '';
-        suggestions.innerHTML = '';
-        suggestions.hidden = true;
-
-        suggestionRequest++;
-
+        updateClearButtons();
         hideResults();
 
+        recipeInput.focus();
     });
 
-    // FORMULÁRIO DE RECEITA
-    form.addEventListener('submit', function (event) {
+    ingredientClear.addEventListener('click', function () {
+
+        ingredientInput.value = '';
+
+        updateClearButtons();
+        hideResults();
+
+        ingredientInput.focus();
+    });
+
+    // ESC PARA LIMPAR
+    [recipeInput, ingredientInput].forEach(function (input) {
+
+        input.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Escape' && input.value) {
+
+                input.value = '';
+
+                updateClearButtons();
+                hideResults();
+            }
+        });
+    });
+
+    // PESQUISA POR RECEITA
+    recipeForm.addEventListener('submit', function (event) {
 
         event.preventDefault();
 
         clearTimeout(searchTimeout);
 
-        searchRecipes('receita');
+        setModeWithoutSearch('receita');
 
+        searchRecipes(true);
     });
 
-    // FECHAR SUGESTÕES AO CLICAR FORA
-    document.addEventListener('click', function (event) {
+    // PESQUISA POR INGREDIENTE
+    ingredientForm.addEventListener('submit', function (event) {
 
-        if (!ingredientSearch.contains(event.target)) {
-            suggestions.hidden = true;
-        }
+        event.preventDefault();
 
+        setModeWithoutSearch('ingrediente');
+
+        searchRecipes(true);
     });
+
+    function setModeWithoutSearch(mode) {
+
+        currentMode = mode;
+
+        recipePanel.classList.toggle(
+            'active',
+            mode === 'receita'
+        );
+
+        ingredientPanel.classList.toggle(
+            'active',
+            mode === 'ingrediente'
+        );
+
+        modeButtons.forEach(function (button) {
+
+            const active = button.dataset.mode === mode;
+
+            button.classList.toggle('active', active);
+            button.setAttribute(
+                'aria-selected',
+                active ? 'true' : 'false'
+            );
+
+            button.tabIndex = active ? 0 : -1;
+        });
+    }
+
+    // ESTADO INICIAL
+    updateClearButtons();
 
 });
+
+
 </script>
 
 {% endblock %}

@@ -2,12 +2,7 @@
 from django.contrib import admin, messages
 from django.utils import timezone
 
-from .models import Receita, ReceitaIngrediente
-
-
-class ReceitaIngredienteInline(admin.TabularInline):
-    model = ReceitaIngrediente
-    extra = 1
+from .models import Receita
 
 
 @admin.action(description='Aprovar receitas selecionadas')
@@ -72,6 +67,7 @@ class ReceitaAdmin(admin.ModelAdmin):
     search_fields = (
         'nome',
         'descricao',
+        'ingredientes_texto',
         'autor__username',
         'autor__first_name',
         'autor__last_name',
@@ -81,8 +77,6 @@ class ReceitaAdmin(admin.ModelAdmin):
     prepopulated_fields = {
         'slug': ('nome',)
     }
-
-    inlines = [ReceitaIngredienteInline]
 
     ordering = ('-data_criacao',)
 

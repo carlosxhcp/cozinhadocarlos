@@ -1,18 +1,44 @@
+/* =========================================
+   NAVBAR — TEMA CLARO
+   (usa as variáveis de frontend/base.css)
+========================================= */
+
+/* Link "pular para o conteúdo" (aparece só com o teclado) */
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 16px;
+    z-index: 2000;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    transition: top .2s ease;
+}
+
+.skip-link:focus {
+    top: 12px;
+    color: #fff;
+}
 
 /* =========================================
    ESTRUTURA PRINCIPAL
 ========================================= */
 
 .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 1000;
     width: 100%;
-    background: #080808;
-    border-bottom: 1px solid rgba(255, 255, 255, .10);
+    background: rgba(255, 255, 255, .92);
+    border-bottom: 1px solid var(--border);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
 }
 
 .site-header .navbar {
-    min-height: 70px;
+    min-height: 72px;
     padding: 0;
     background: transparent;
 }
@@ -22,7 +48,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 70px;
+    min-height: 72px;
 }
 
 /* =========================================
@@ -36,7 +62,7 @@
 .site-header .navbar-nav {
     display: flex;
     align-items: center;
-    gap: 26px;
+    gap: 4px;
 }
 
 .site-header .navbar-nav .nav-item {
@@ -45,36 +71,27 @@
 }
 
 .site-header .navbar-nav .nav-link {
-    position: relative;
-    padding: 25px 0;
-    color: #c5c0ba;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    color: var(--text-soft);
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 600;
     text-decoration: none;
-    transition: color .2s ease;
+    transition: background-color .2s ease, color .2s ease;
 }
 
-.site-header .navbar-nav .nav-link::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 17px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: #d94b35;
-    transition: width .25s ease;
+.site-header .navbar-nav .nav-link:hover {
+    background: var(--surface-alt);
+    color: var(--text);
 }
 
-.site-header .navbar-nav .nav-link:hover,
 .site-header .navbar-nav .nav-link.active {
-    color: #d94b35;
-}
-
-.site-header .navbar-nav .nav-link:hover::after,
-.site-header .navbar-nav .nav-link.active::after {
-    width: 100%;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 /* =========================================
@@ -91,16 +108,18 @@
     margin: 0;
     padding: 0;
     transform: translateX(-50%);
-    color: #f5f1eb;
-    font-family: 'Playfair Display', serif;
+    color: var(--text);
+    font-family: var(--font-main);
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     text-decoration: none;
     white-space: nowrap;
     transition: opacity .2s ease;
 }
 
 .site-header .navbar-brand:hover {
+    color: var(--text);
     opacity: .8;
 }
 
@@ -108,17 +127,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #d94b35;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
 }
 
 .site-header .brand-icon svg {
-    width: 23px;
-    height: 23px;
-    stroke-width: 1.8;
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.9;
 }
 
 .site-header .brand-name {
-    color: #f5f1eb;
+    color: var(--text);
 }
 
 /* =========================================
@@ -129,7 +152,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 9px;
+    gap: 8px;
     margin-left: auto;
 }
 
@@ -140,41 +163,45 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 40px;
-    padding: 0 14px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 11px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-main);
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: all .2s ease;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 }
 
+/* Botão principal (Entrar / Minha conta) */
 .site-header .user-button {
-    border: 1px solid #d94b35;
-    background: #d94b35;
-    color: #fff;
-    font-weight: 700;
-}
-
-.site-header .user-button:hover {
-    border-color: #ee634d;
-    background: #ee634d;
+    border: 1px solid var(--accent);
+    background: var(--accent);
     color: #fff;
 }
 
+.site-header .user-button:hover,
+.site-header .user-button[aria-expanded="true"] {
+    border-color: var(--accent-dark);
+    background: var(--accent-dark);
+    color: #fff;
+}
+
+/* Botão secundário (Criar conta) */
 .site-header .logout-button,
 .site-header .register-button {
-    border: 1px solid #38302e;
+    border: 1px solid var(--border-strong);
     background: transparent;
-    color: #c5c0ba;
+    color: var(--text);
 }
 
 .site-header .logout-button:hover,
 .site-header .register-button:hover {
-    border-color: #d94b35;
-    color: #d94b35;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .site-header .logout-form {
@@ -183,8 +210,95 @@
 
 .site-header .user-button svg,
 .site-header .logout-button svg {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
+}
+
+/* Remove a seta padrão do Bootstrap no botão da conta */
+.site-header .user-button.dropdown-toggle::after {
+    margin-left: 2px;
+    border-top-width: .3em;
+    border-right-width: .3em;
+    border-left-width: .3em;
+}
+
+/* =========================================
+   MENU DA CONTA (DROPDOWN)
+========================================= */
+
+.site-header .account-menu {
+    min-width: 230px;
+    margin-top: 10px !important;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.site-header .account-menu-header {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-header .account-menu-header strong {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.site-header .account-menu .dropdown-divider {
+    margin: 6px 0;
+    border-color: var(--border);
+}
+
+.site-header .account-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.site-header .account-menu .dropdown-item i {
+    color: var(--muted);
+    font-size: 16px;
+}
+
+.site-header .account-menu .dropdown-item:hover,
+.site-header .account-menu .dropdown-item:focus {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.site-header .account-menu .dropdown-item:hover i,
+.site-header .account-menu .dropdown-item:focus i {
+    color: var(--accent);
+}
+
+.site-header .account-menu .account-logout:hover,
+.site-header .account-menu .account-logout:focus {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.site-header .account-menu .account-logout:hover i,
+.site-header .account-menu .account-logout:focus i {
+    color: var(--danger);
+}
+
+.site-header .account-menu form {
+    margin: 0;
 }
 
 /* =========================================
@@ -196,29 +310,31 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     padding: 8px;
-    border: 1px solid rgba(255, 255, 255, .15);
-    border-radius: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
     background: transparent;
-    color: #f5f1eb;
+    color: var(--text);
     box-shadow: none;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 }
 
-.site-header .navbar-toggler:hover {
-    border-color: #d94b35;
-    color: #d94b35;
+.site-header .navbar-toggler:hover,
+.site-header .navbar-toggler[aria-expanded="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .site-header .navbar-toggler:focus {
-    outline: none;
     box-shadow: none;
 }
 
 .site-header .navbar-toggler svg {
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
 }
 
 /* =========================================
@@ -245,39 +361,34 @@
 
     .site-header .navbar-collapse {
         position: absolute;
-        top: 66px;
-        right: 0;
-        left: 0;
-        width: 100%;
-        padding: 12px 22px 18px;
-        border: 1px solid rgba(255, 255, 255, .10);
-        border-top: 0;
-        background: #0d0d0d;
+        top: 100%;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        margin-top: 8px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow-md);
     }
 
     .site-header .navbar-nav {
-        display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 0;
+        gap: 2px;
     }
 
     .site-header .navbar-nav .nav-item {
         display: block;
-        border-bottom: 1px solid rgba(255, 255, 255, .07);
-    }
-
-    .site-header .navbar-nav .nav-item:last-child {
-        border-bottom: 0;
     }
 
     .site-header .navbar-nav .nav-link {
-        display: block;
-        padding: 13px 0;
-    }
-
-    .site-header .navbar-nav .nav-link::after {
-        display: none;
+        display: flex;
+        min-height: 48px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        font-size: 15px;
     }
 
     /* Marca */
@@ -286,20 +397,30 @@
         font-size: 18px;
     }
 
+    .site-header .brand-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+    }
+
+    .site-header .brand-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
     /* Área do usuário permanece na linha superior */
 
     .site-header .navbar-user {
         position: relative;
         z-index: 2;
         gap: 6px;
-        margin-left: auto;
     }
 
     .site-header .user-button,
     .site-header .logout-button {
-        width: 35px;
-        height: 35px;
-        min-height: 35px;
+        width: 42px;
+        height: 42px;
+        min-height: 42px;
         padding: 0;
         gap: 0;
     }
@@ -309,16 +430,14 @@
         display: none;
     }
 
-    .site-header .register-button {
-        min-height: 35px;
-        padding: 0 9px;
-        font-size: 10px;
+    .site-header .user-button.dropdown-toggle::after {
+        display: none;
     }
 
-    .site-header .user-button svg,
-    .site-header .logout-button svg {
-        width: 16px;
-        height: 16px;
+    .site-header .register-button {
+        min-height: 38px;
+        padding: 0 14px;
+        font-size: 13px;
     }
 }
 
@@ -332,39 +451,32 @@
         min-height: 62px;
     }
 
-    .site-header .navbar-collapse {
-        top: 62px;
-    }
-
     .site-header .navbar-brand {
         gap: 6px;
         font-size: 16px;
     }
 
-    .site-header .brand-icon svg {
-        width: 19px;
-        height: 19px;
-    }
-
-    .site-header .navbar-toggler {
-        width: 36px;
-        height: 36px;
+    .site-header .navbar-toggler,
+    .site-header .user-button {
+        width: 38px;
+        height: 38px;
+        min-height: 38px;
     }
 
     .site-header .navbar-user {
         gap: 5px;
     }
 
-    .site-header .user-button,
-    .site-header .logout-button {
-        width: 33px;
-        height: 33px;
-        min-height: 33px;
-    }
-
+    /* Em telas muito estreitas, esconde só o texto da marca */
     .site-header .register-button {
-        min-height: 33px;
-        padding: 0 7px;
-        font-size: 9px;
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .site-header .brand-name {
+        display: none;
     }
 }
