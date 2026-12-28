@@ -70,8 +70,8 @@
 
                 </a>
 
-                <a href="{% url 'painel:lista_ingredientes' %}"
-                    class="sidebar-link {% if request.resolver_match.url_name in 'lista_ingredientes criar_ingrediente editar_ingrediente excluir_ingrediente' %}active{% endif %}">
+                <a href="{% url 'lista_compras:minha_lista' %}"
+                    class="sidebar-link {% if request.resolver_match.app_name == 'lista_compras' %}active{% endif %}">
 
                     <i class="bi bi-basket"></i>
                     <span>Itens de mercado</span>
