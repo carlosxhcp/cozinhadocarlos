@@ -5,6 +5,8 @@ import re
 
 import nh3
 
+
+from django.utils.html import linebreaks
 from django_ratelimit.decorators import ratelimit
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
@@ -166,6 +168,7 @@ def buscar_receitas(request):
     )
 
 
+
 def detalhe_receita(request, slug):
     receita = get_object_or_404(
         Receita.objects
@@ -174,8 +177,15 @@ def detalhe_receita(request, slug):
         slug=slug
     )
 
+    # Converte as quebras de linha em parágrafos e <br>
+    # mantendo o texto original seguro contra HTML injetado.
+    modo_preparo_formatado = linebreaks(
+        receita.modo_preparo or ''
+    )
+
+    # Sanitiza o HTML gerado.
     modo_preparo_html = nh3.clean(
-        receita.modo_preparo,
+        modo_preparo_formatado,
         tags={
             'p', 'br',
             'strong', 'b',
