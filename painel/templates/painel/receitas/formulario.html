@@ -1,5 +1,5 @@
-{% extends 'painel/base.html' %}
 
+{% extends 'painel/base.html' %}
 {% load static %}
 
 {% block title %}{{ titulo }} | Administração{% endblock %}
@@ -17,40 +17,32 @@
     </a>
 </div>
 
-<form method="post" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data" id="receita-form">
 
     {% csrf_token %}
 
-    {% if form.errors or formset.errors or formset.non_form_errors %}
+    {% if form.errors %}
     <div class="alert alert-danger">
         <strong>Não foi possível salvar a receita.</strong>
-
-        {% if form.errors %}
         <hr>
-        <strong>Erros da receita:</strong>
         {{ form.errors }}
-        {% endif %}
-
-        {% if formset.errors or formset.non_form_errors %}
-        <hr>
-        <strong>Erros dos ingredientes:</strong>
-        {{ formset.non_form_errors }}
-        {{ formset.errors }}
-        {% endif %}
     </div>
     {% endif %}
 
+    <!-- INFORMAÇÕES DA RECEITA -->
     <div class="content-card form-card">
-
 
         <div class="form-content">
 
+            <!-- IMAGEM -->
             <div class="form-field image-field">
+
                 <label for="id_imagem">Imagem da receita</label>
 
                 <div class="image-upload-container">
 
                     <div class="image-preview" id="image-preview">
+
                         {% if receita.imagem %}
                         <img src="{{ receita.imagem.url }}" alt="{{ receita.nome }}">
                         {% else %}
@@ -59,6 +51,7 @@
                             <span>Nenhuma imagem</span>
                         </div>
                         {% endif %}
+
                     </div>
 
                     <div class="image-upload-controls">
@@ -68,17 +61,35 @@
                             Escolher imagem
                         </label>
 
-                        <input type="file" name="imagem" id="id_imagem" class="image-input" accept="image/*">
+                        <input
+                            type="file"
+                            name="imagem"
+                            id="id_imagem"
+                            class="image-input"
+                            accept="image/*"
+                        >
 
-                        <span class="image-file-name" id="image-file-name">
-                        </span>
-                        <label class="image-remove-button" id="image-remove-button" {% if not receita.imagem %}style="display: none;"{% endif %}>
-                            <input type="checkbox" name="imagem-clear" id="imagem-clear" value="on" hidden>
+                        <span class="image-file-name" id="image-file-name"></span>
+
+                        <label
+                            class="image-remove-button"
+                            id="image-remove-button"
+                            {% if not receita.imagem %}style="display: none;"{% endif %}
+                        >
+                            <input
+                                type="checkbox"
+                                name="imagem-clear"
+                                id="imagem-clear"
+                                value="on"
+                                hidden
+                            >
+
                             <i class="bi bi-trash"></i>
                             Remover imagem
                         </label>
 
                     </div>
+
                 </div>
 
                 {% if form.imagem.errors %}
@@ -86,163 +97,120 @@
                     {{ form.imagem.errors }}
                 </div>
                 {% endif %}
+
             </div>
 
+            <!-- NOME -->
             <div class="form-field">
-                <label>Nome da receita</label>
+                <label for="{{ form.nome.id_for_label }}">Nome da receita</label>
                 {{ form.nome }}
             </div>
 
+            <!-- SLUG -->
             <div class="form-field">
-                <label>Identificador (slug)</label>
+                <label for="{{ form.slug.id_for_label }}">Identificador (slug)</label>
                 {{ form.slug }}
             </div>
 
+            <!-- DESCRIÇÃO -->
             <div class="form-field">
-                <label>Descrição</label>
+                <label for="{{ form.descricao.id_for_label }}">Descrição</label>
                 {{ form.descricao }}
             </div>
 
+            <!-- DADOS GERAIS -->
             <div class="form-grid">
 
                 <div class="form-field">
-                    <label>Categoria</label>
+                    <label for="{{ form.categoria.id_for_label }}">Categoria</label>
                     {{ form.categoria }}
                 </div>
 
-
-
                 <div class="form-field">
-                    <label>Tempo de preparo (minutos)</label>
+                    <label for="{{ form.tempo_preparo.id_for_label }}">
+                        Tempo de preparo (minutos)
+                    </label>
                     {{ form.tempo_preparo }}
                 </div>
 
                 <div class="form-field">
-                    <label>Rendimento (porções)</label>
+                    <label for="{{ form.rendimento.id_for_label }}">
+                        Rendimento (porções)
+                    </label>
                     {{ form.rendimento }}
                 </div>
 
             </div>
 
-            <div class="form-field">
-                <label>Modo de preparo</label>
-                {{ form.modo_preparo }}
-            </div>
-
         </div>
 
     </div>
 
-
+    <!-- INGREDIENTES -->
     <div class="content-card form-card ingredient-card">
 
         <div class="card-heading">
             <div>
                 <h3>Ingredientes</h3>
-                <p>Selecione os ingredientes e informe suas quantidades.</p>
+                <p>Informe os ingredientes e suas respectivas quantidades.</p>
             </div>
         </div>
 
         <div class="form-content">
 
-            {{ formset.management_form }}
+            <div class="form-field">
 
-            <div id="ingredient-forms" data-prefix="{{ formset.prefix }}">
+                <label for="{{ form.ingredientes_texto.id_for_label }}">
+                    Ingredientes da receita
+                </label>
 
-                {% for ingrediente_form in formset %}
+                {{ form.ingredientes_texto }}
 
-                <div class="ingredient-row">
-
-                    {% for hidden in ingrediente_form.hidden_fields %}
-                    {% if hidden.name != ingrediente_form.DELETE.html_name %}
-                    {{ hidden }}
-                    {% endif %}
-                    {% endfor %}
-
-                    <div class="form-field">
-                        <label>Ingrediente</label>
-                        {{ ingrediente_form.ingrediente }}
-                    </div>
-
-                    <div class="form-field">
-                        <label>Quantidade</label>
-                        {{ ingrediente_form.quantidade }}
-                    </div>
-
-                    <div class="ingredient-actions">
-
-                        <div class="delete-input" hidden>
-                            {{ ingrediente_form.DELETE }}
-                        </div>
-
-                        <button type="button" class="btn-remove-ingredient">
-                            <i class="bi bi-trash"></i>
-                            Remover
-                        </button>
-
-                    </div>
-
-                    {% if ingrediente_form.errors %}
-                    <div class="alert alert-danger">
-                        {{ ingrediente_form.errors }}
-                    </div>
-                    {% endif %}
-
+                {% if form.ingredientes_texto.errors %}
+                <div class="text-danger small mt-2">
+                    {{ form.ingredientes_texto.errors }}
                 </div>
-
-                {% endfor %}
+                {% endif %}
 
             </div>
-
-            <button type="button" id="add-ingredient" class="btn btn-outline-primary mt-3">
-
-                <i class="bi bi-plus-circle"></i>
-                Adicionar ingrediente
-
-            </button>
-
-            <!-- MODELO PARA NOVAS LINHAS -->
-            <template id="empty-ingredient-form">
-
-                <div class="ingredient-row">
-
-                    {% for hidden in formset.empty_form.hidden_fields %}
-                    {% if hidden.name != formset.empty_form.DELETE.html_name %}
-                    {{ hidden }}
-                    {% endif %}
-                    {% endfor %}
-
-                    <div class="form-field">
-                        <label>Ingrediente</label>
-                        {{ formset.empty_form.ingrediente }}
-                    </div>
-
-                    <div class="form-field">
-                        <label>Quantidade</label>
-                        {{ formset.empty_form.quantidade }}
-                    </div>
-
-                    <div class="ingredient-actions">
-
-                        <div class="delete-input" hidden>
-                            {{ formset.empty_form.DELETE }}
-                        </div>
-
-                        <button type="button" class="btn-remove-ingredient">
-                            <i class="bi bi-trash"></i>
-                            Remover
-                        </button>
-
-                    </div>
-                </div>
-
-            </template>
 
         </div>
 
     </div>
 
+    <!-- MODO DE PREPARO -->
+    <div class="content-card form-card">
 
+        <div class="card-heading">
+            <div>
+                <h3>Modo de preparo</h3>
+                <p>Descreva o passo a passo da receita.</p>
+            </div>
+        </div>
+
+        <div class="form-content">
+
+            <div class="form-field">
+
+                <label for="{{ form.modo_preparo.id_for_label }}">
+                    Instruções de preparo
+                </label>
+
+                {{ form.modo_preparo }}
+
+                {% if form.modo_preparo.errors %}
+                <div class="text-danger small mt-2">
+                    {{ form.modo_preparo.errors }}
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AÇÕES -->
     <div class="form-actions">
 
         <a href="{% url 'painel:lista_receitas' %}" class="btn-secondary-custom">
@@ -251,18 +219,28 @@
 
         <div class="d-flex gap-2 flex-wrap">
 
-            <button type="submit" name="status" value="rascunho" class="btn btn-outline-secondary">
+            <button
+                type="submit"
+                name="status"
+                value="rascunho"
+                class="btn btn-outline-secondary"
+            >
                 <i class="bi bi-file-earmark"></i>
                 Salvar como rascunho
             </button>
 
-            <button type="submit" name="status" value="publicada" class="btn btn-primary">
+            <button
+                type="submit"
+                name="status"
+                value="publicada"
+                class="btn btn-primary"
+            >
                 <i class="bi bi-check-circle"></i>
 
                 {% if receita.pk %}
-                Salvar e publicar
+                    Salvar e publicar
                 {% else %}
-                Publicar receita
+                    Publicar receita
                 {% endif %}
             </button>
 
@@ -276,90 +254,20 @@
 
 
 {% block extra_js %}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
 
-        const container = document.getElementById('ingredient-forms');
-        const addButton = document.getElementById('add-ingredient');
-        const template = document.getElementById('empty-ingredient-form');
-
-        if (!container || !addButton || !template) return;
-
-        const prefix = container.dataset.prefix;
-
-        const totalForms = document.getElementById(
-            `id_${prefix}-TOTAL_FORMS`
-        );
-
-        // Inicializa o TomSelect quando uma nova linha é criada.
-        function initializeTomSelect(element) {
-            element.querySelectorAll('.tom-select').forEach(function (select) {
-                if (typeof TomSelect !== 'undefined' && !select.tomselect) {
-                    new TomSelect(select, {
-                        create: false,
-                        allowEmptyOption: true,
-                        placeholder: select.dataset.placeholder || 'Pesquisar...'
-                    });
-                }
-            });
-        }
-
-        // Adiciona ingrediente.
-        addButton.addEventListener('click', function () {
-
-            const index = parseInt(totalForms.value, 10);
-
-            const html = template.innerHTML.replace(/__prefix__/g, index);
-
-            const wrapper = document.createElement('div');
-            wrapper.innerHTML = html.trim();
-
-            const newForm = wrapper.firstElementChild;
-
-            container.appendChild(newForm);
-
-            totalForms.value = index + 1;
-
-            initializeTomSelect(newForm);
-        });
-
-        // Remove ingrediente.
-        container.addEventListener('click', function (event) {
-
-            const button = event.target.closest('.btn-remove-ingredient');
-
-            if (!button) return;
-
-            const row = button.closest('.ingredient-row');
-
-            if (!row) return;
-
-            const deleteCheckbox = row.querySelector(
-                'input[name$="-DELETE"]'
-            );
-
-            if (deleteCheckbox) {
-                deleteCheckbox.checked = true;
-                row.hidden = true;
-            }
-
-        });
-
-    });
-</script>
-
+<!-- TINYMCE -->
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
 
-        const textarea = document.getElementById('editor-modo-preparo');
-        const form = textarea.closest('form');
+    const form = document.getElementById('receita-form');
+    const textarea = document.getElementById('editor-modo-preparo');
 
-        // Remove a validação nativa do campo escondido.
-        textarea.removeAttribute('required');
+    if (textarea) {
 
         tinymce.init({
+
             selector: '#editor-modo-preparo',
 
             license_key: 'gpl',
@@ -377,12 +285,6 @@
             branding: false,
             promotion: false,
 
-            setup: function (editor) {
-                editor.on('init', function () {
-                    textarea.removeAttribute('required');
-                });
-            },
-
             content_style: `
                 body {
                     font-family: Arial, sans-serif;
@@ -396,96 +298,107 @@
                     font-weight: bold;
                 }
             `
+
         });
 
-        // Sincroniza o conteúdo antes de enviar.
-        form.addEventListener('submit', function (event) {
+    }
 
+    // Sincroniza o TinyMCE antes do envio.
+    form.addEventListener('submit', function (event) {
+
+        if (typeof tinymce !== 'undefined') {
             tinymce.triggerSave();
+        }
 
-            if (!textarea.value.trim()) {
-                event.preventDefault();
-
-                alert('Preencha o modo de preparo da receita.');
-
-                if (tinymce.get('editor-modo-preparo')) {
-                    tinymce.get('editor-modo-preparo').focus();
-                }
-
-                return;
-            }
-
-        });
-
-    });
-</script>
-
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-
-        const input = document.getElementById('id_imagem');
-        const preview = document.getElementById('image-preview');
-        const removeButton = document.getElementById('image-remove-button');
-        const clearCheckbox = document.getElementById('imagem-clear');
-        const fileName = document.getElementById('image-file-name');
-
-        if (!input || !preview || !removeButton || !clearCheckbox) return;
-
-        // Selecionar uma nova imagem
-        input.addEventListener('change', function () {
-
-            const file = this.files[0];
-
-            if (!file) return;
-
-            if (!file.type.startsWith('image/')) {
-                alert('Selecione um arquivo de imagem válido.');
-                this.value = '';
-                return;
-            }
-
-            // Cancela a marcação de exclusão da imagem atual
-            clearCheckbox.checked = false;
-
-            // Mostra novamente o botão de remover
-            removeButton.style.display = 'inline-flex';
-
-            fileName.textContent = file.name;
-
-            const reader = new FileReader();
-
-            reader.onload = function (event) {
-                preview.innerHTML = `
-                <img src="${event.target.result}" alt="Pré-visualização">
-            `;
-            };
-
-            reader.readAsDataURL(file);
-        });
-
-        // Remover imagem
-        removeButton.addEventListener('click', function (event) {
+        if (textarea && !textarea.value.trim()) {
 
             event.preventDefault();
 
-            clearCheckbox.checked = true;
-            input.value = '';
+            alert('Preencha o modo de preparo da receita.');
+
+            if (tinymce.get('editor-modo-preparo')) {
+                tinymce.get('editor-modo-preparo').focus();
+            }
+
+        }
+
+    });
+
+});
+</script>
+
+
+<!-- PRÉ-VISUALIZAÇÃO E REMOÇÃO DE IMAGEM -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const input = document.getElementById('id_imagem');
+    const preview = document.getElementById('image-preview');
+    const removeButton = document.getElementById('image-remove-button');
+    const clearCheckbox = document.getElementById('imagem-clear');
+    const fileName = document.getElementById('image-file-name');
+
+    if (!input || !preview || !removeButton || !clearCheckbox) return;
+
+    // Selecionar nova imagem.
+    input.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+
+            alert('Selecione um arquivo de imagem válido.');
+
+            this.value = '';
+
+            return;
+        }
+
+        clearCheckbox.checked = false;
+
+        removeButton.style.display = 'inline-flex';
+
+        fileName.textContent = file.name;
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
 
             preview.innerHTML = `
+                <img src="${event.target.result}" alt="Pré-visualização">
+            `;
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+    // Remover imagem.
+    removeButton.addEventListener('click', function (event) {
+
+        event.preventDefault();
+
+        clearCheckbox.checked = true;
+
+        input.value = '';
+
+        preview.innerHTML = `
             <div class="image-placeholder">
                 <i class="bi bi-image"></i>
                 <span>Nenhuma imagem</span>
             </div>
         `;
 
-            fileName.textContent = 'Imagem removida';
+        fileName.textContent = 'Imagem removida';
 
-            removeButton.style.display = 'none';
-        });
+        removeButton.style.display = 'none';
 
     });
-</script>
 
+});
+</script>
 
 {% endblock %}
